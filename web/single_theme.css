@@ -1,0 +1,785 @@
+/* single_theme.css - Dark theme overrides I wrote so single.html and multi.html match my homepage style. */
+
+:root {
+    --bg: #0d0d0d;
+    --panel: rgba(7, 7, 7, 0.72);
+    --canvas-bg: #050505;
+    --border: rgba(255, 255, 255, 0.48);
+    --btn-border: rgba(255, 255, 255, 0.8);
+    --btn: #111111;
+    --btn-hover: #ffffff;
+    --text: #e4e4e4;
+    --muted: #9a9a9a;
+    --accent: #f2f2f2;
+    --cyan: #4cc9f0;
+    --cyan-bright: #7ee4ff;
+    --red: #c45555;
+    --bar-normal: #333333;
+    --radius: 0px;
+}
+
+body {
+    background-color: #0d0d0d;
+    background-image: none;
+    color: var(--text);
+    font-family: "Electrolize", "Segoe UI", Helvetica, Arial, sans-serif;
+    -webkit-font-smoothing: antialiased;
+}
+
+/* Header titles and subtitles. */
+.header h1,
+.compare-heading h2 {
+    color: #f2f2f2;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+}
+
+.subtitle {
+    color: #9a9a9a;
+}
+
+/* Near-black surfaces and square borders for panels and popups to match my homepage. */
+.panel,
+.net-panel,
+.multi-digits-panel,
+.compare-card,
+.compare-verdict,
+.cnn-modal-card,
+.overlay-popup,
+.neuron-tooltip,
+.guide-card {
+    background: rgba(7, 7, 7, 0.78);
+    border: 1px solid rgba(255, 255, 255, 0.48);
+    border-radius: 0;
+    box-shadow: none;
+}
+
+.overlay-popup,
+.dropdown-menu,
+.neuron-tooltip,
+.cnn-modal-card,
+.guide-card {
+    background: #0d0d0d;
+}
+
+.panel-title,
+.section-label,
+.popup-title {
+    color: #9a9a9a;
+    letter-spacing: 0.7px;
+}
+
+/* Sharp dark borders for my drawing canvases and preview frames. */
+.canvas-frame,
+.multi-canvas-frame,
+.net-canvas-wrap,
+.compare-preview-frame,
+.multi-preview-cv,
+.cnn-modal-canvas-wrap,
+#weightTemplateCanvas {
+    border: 1px solid rgba(255, 255, 255, 0.42);
+    border-radius: 0;
+    background: #050505;
+    box-shadow: none;
+}
+
+/* Shared dark square button styling with my left-to-right white hover wipe (keeps .btn-back positioning from style.css). */
+.btn-back,
+.btn-compare,
+.btn-primary,
+.btn-subtle,
+.digit-btn,
+.cnn-modal-close,
+.btn-rnn-scan,
+.guide-hint {
+    overflow: hidden;
+    z-index: 1;
+    background: #111111;
+    color: #e4e4e4;
+    border: 1px solid rgba(255, 255, 255, 0.8);
+    border-radius: 0;
+    box-shadow: none;
+    font-family: "Electrolize", "Segoe UI", Helvetica, Arial, sans-serif;
+    font-weight: 600;
+    transition: color 0.18s ease, background-color 0.14s ease;
+}
+
+.btn-compare,
+.btn-primary,
+.btn-subtle,
+.digit-btn,
+.cnn-modal-close,
+.btn-rnn-scan,
+.guide-hint {
+    position: relative;
+}
+
+.btn-back::before,
+.btn-compare::before,
+.btn-primary::before,
+.btn-subtle::before,
+.digit-btn::before,
+.cnn-modal-close::before,
+.btn-rnn-scan::before,
+.guide-hint::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: #ffffff;
+    transform: scaleX(0);
+    transform-origin: left center;
+    transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.btn-back:hover,
+.btn-compare:hover,
+.btn-primary:hover,
+.btn-subtle:hover,
+.digit-btn:hover:not(:disabled),
+.cnn-modal-close:hover,
+.btn-rnn-scan:hover,
+.guide-hint:hover {
+    color: #0d0d0d;
+    background: #111111;
+    border-color: rgba(255, 255, 255, 0.8);
+}
+
+.btn-back:hover::before,
+.btn-compare:hover::before,
+.btn-primary:hover::before,
+.btn-subtle:hover::before,
+.digit-btn:hover:not(:disabled)::before,
+.cnn-modal-close:hover::before,
+.btn-rnn-scan:hover::before,
+.guide-hint:hover::before {
+    transform: scaleX(1);
+}
+
+.btn-back:active::before,
+.btn-compare:active::before,
+.btn-primary:active::before,
+.btn-subtle:active::before,
+.digit-btn:active:not(:disabled)::before,
+.cnn-modal-close:active::before,
+.btn-rnn-scan:active::before,
+.guide-hint:active::before {
+    background: #cccccc;
+}
+
+.btn-subtle {
+    color: #c8c8c8;
+}
+
+.btn-subtle.highlight {
+    color: #ffffff;
+    border-color: rgba(255, 255, 255, 0.8);
+}
+
+.digit-btn {
+    font-family: "Electrolize", Consolas, "Courier New", monospace;
+}
+
+.digit-btn:disabled {
+    background: #0a0a0a;
+    color: #555555;
+    border-color: #2a2a2a;
+}
+
+.digit-btn:disabled::before {
+    display: none;
+}
+
+.net-header-right {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.btn-rnn-scan {
+    padding: 3px 10px;
+    font-family: "Electrolize", Consolas, "Courier New", monospace;
+    font-size: 11px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+button:focus-visible,
+a:focus-visible {
+    outline: 1px solid #ffffff;
+    outline-offset: -1px;
+}
+
+/* Prediction readout and confidence bar overrides. */
+.result-digit,
+.compare-card-digit,
+.multi-result {
+    color: #f2f2f2;
+    font-family: "Electrolize", Consolas, "Courier New", monospace;
+}
+
+.conf-text,
+.compare-card-conf {
+    color: #9a9a9a;
+}
+
+.bar-digit,
+.bar-pct,
+.mini-bar-digit,
+.mini-bar-pct,
+.stat-val,
+.net-status,
+.multi-card-title,
+.multi-digit-guess,
+.multi-digit-conf,
+.multi-digit-active {
+    font-family: "Electrolize", Consolas, "Courier New", monospace;
+}
+
+.bar-track,
+.mini-bar-track {
+    background: #161616;
+    border: none;
+    border-radius: 0;
+}
+
+.bar-fill,
+.mini-bar-fill {
+    background: #3a3a3a;
+    border-radius: 0;
+}
+
+.bar-row.best .bar-digit,
+.bar-row.best .bar-pct,
+.mini-bar-row.best .mini-bar-digit,
+.mini-bar-row.best .mini-bar-pct {
+    color: #ffffff;
+}
+
+.bar-row.best .bar-fill,
+.mini-bar-row.best .mini-bar-fill {
+    background: #f2f2f2;
+    box-shadow: none;
+}
+
+/* Model selector dropdown and architecture tags. */
+.selector-box {
+    position: relative;
+    background: #111111;
+    border: 1px solid rgba(255, 255, 255, 0.8);
+    border-radius: 0;
+    color: #f2f2f2;
+    font-family: "Electrolize", "Segoe UI", Helvetica, Arial, sans-serif;
+    transition: background-color 0.14s ease, color 0.14s ease;
+}
+
+.selector-box:hover {
+    background: #1c1c1c;
+    border-color: rgba(255, 255, 255, 0.8);
+}
+
+.selector-box:active {
+    background: #252525;
+}
+
+.selector-arch-tag {
+    border-radius: 0;
+    background: #1c1c1c;
+    border: 1px solid #444444;
+    color: #e4e4e4;
+    font-family: "Electrolize", Consolas, "Courier New", monospace;
+}
+
+.selector-arch-tag.is-cnn {
+    color: #4cc9f0;
+    border-color: rgba(76, 201, 240, 0.5);
+}
+
+.selector-arch-tag.is-vit {
+    color: #a78bfa;
+    border-color: rgba(167, 139, 250, 0.5);
+}
+
+.selector-arch-tag.is-rnn {
+    color: #e0a938;
+    border-color: rgba(224, 169, 56, 0.5);
+}
+
+.dropdown-group-label.is-cnn {
+    color: #4cc9f0;
+}
+
+.dropdown-group-label.is-vit {
+    color: #a78bfa;
+}
+
+.dropdown-group-label.is-rnn {
+    color: #e0a938;
+}
+
+.dropdown-menu {
+    background: #0d0d0d;
+    border: 1px solid rgba(255, 255, 255, 0.72);
+    border-radius: 0;
+    box-shadow: none;
+}
+
+.dropdown-group-label.has-divider {
+    border-top: 1px solid #262626;
+}
+
+.dropdown-item {
+    border-radius: 0;
+    color: #e4e4e4;
+    transition: background-color 0.12s ease, color 0.12s ease;
+}
+
+.dropdown-item:hover {
+    background: #ffffff;
+    color: #0d0d0d;
+}
+
+.dropdown-item:hover .dropdown-item-acc {
+    color: #0d0d0d;
+}
+
+.dropdown-item.active {
+    background: #1d1d1d;
+    border-left: 2px solid #ffffff;
+    padding-left: 9px;
+    color: #ffffff;
+}
+
+.dropdown-item.active .dropdown-item-acc {
+    color: #ffffff;
+}
+
+/* Footer summary text and legend colors for the network visualizer. */
+.net-summary {
+    color: #c8c8c8;
+}
+
+.net-legend {
+    color: #9a9a9a;
+}
+
+.dot-active,
+.line-pos {
+    background: var(--cyan);
+}
+
+.line-neg {
+    background: var(--red);
+}
+
+/* Architecture-grouped grid for choosing models on the comparison page. */
+.model-pills.compare-arch-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 12px;
+    align-items: start;
+}
+
+.compare-arch-col {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding-left: 10px;
+    border-left: 1px solid #262626;
+}
+
+.compare-arch-col:first-child {
+    padding-left: 0;
+    border-left: none;
+}
+
+.compare-arch-head {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    font-size: 11.5px;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    color: #e4e4e4;
+    padding-bottom: 4px;
+    border-bottom: 1px solid #242424;
+}
+
+.compare-arch-dot {
+    width: 7px;
+    height: 7px;
+    flex-shrink: 0;
+}
+
+.compare-arch-dot.is-mlp { background: #e07070; }
+.compare-arch-dot.is-cnn { background: #4cc9f0; }
+.compare-arch-dot.is-vit { background: #a78bfa; }
+.compare-arch-dot.is-rnn { background: #e0a938; }
+
+.compare-arch-list {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+}
+
+/* Model toggle pills and agreement banner on the comparison view. */
+.model-pill {
+    position: relative;
+    overflow: hidden;
+    z-index: 1;
+    background: #111111;
+    border: 1px solid rgba(255, 255, 255, 0.55);
+    border-radius: 0;
+    color: #b8b8b8;
+    transition: background-color 0.14s ease, color 0.14s ease;
+}
+
+.model-pill.compare-arch-pill {
+    width: 100%;
+    justify-content: space-between;
+    padding: 6px 9px;
+    font-size: 11.5px;
+}
+
+.compare-pill-left {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    min-width: 0;
+}
+
+.compare-pill-acc {
+    font-size: 10.5px;
+    opacity: 0.72;
+    flex-shrink: 0;
+}
+
+@media (max-width: 960px) {
+    .model-pills.compare-arch-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .compare-arch-col {
+        padding-left: 0;
+        border-left: none;
+    }
+}
+
+.model-pill:hover {
+    background: #ffffff;
+    border-color: rgba(255, 255, 255, 0.8);
+    color: #0d0d0d;
+}
+
+.model-pill.selected {
+    background: #ffffff;
+    border-color: rgba(255, 255, 255, 0.8);
+    color: #0d0d0d;
+    font-weight: 700;
+}
+
+.compare-verdict.agree {
+    border-color: rgba(255, 255, 255, 0.8);
+    color: #ffffff;
+}
+
+.compare-verdict.disagree {
+    border-color: #c45555;
+    color: #e07070;
+}
+
+/* Lightbox modals and spotlight onboarding guide overrides. */
+.cnn-modal {
+    background: rgba(0, 0, 0, 0.82);
+    backdrop-filter: none;
+}
+
+.guide-spotlight {
+    border: none;
+    border-radius: 0;
+}
+
+/* Hide the old rotated triangle pointer and show a straight solid connector line instead. */
+.guide-arrow {
+    display: none;
+}
+
+.guide-connector-svg {
+    position: fixed;
+    inset: 0;
+    width: 100vw;
+    height: 100vh;
+    pointer-events: none;
+    overflow: visible;
+}
+
+.guide-overlay.is-initializing .guide-connector-svg {
+    opacity: 0;
+}
+
+.guide-connector-line {
+    stroke: rgba(255, 255, 255, 0.88);
+    stroke-width: 2.5;
+    stroke-linecap: butt;
+}
+
+.guide-hint kbd {
+    border-radius: 0;
+    background: #1c1c1c;
+    border: 1px solid #444444;
+    color: inherit;
+}
+
+.guide-hint:hover kbd {
+    background: #e4e4e4;
+    border-color: #9a9a9a;
+    color: #0d0d0d;
+}
+
+/* Per-digit cards on my multi-digit reader page. */
+.multi-digit-card {
+    background: #0a0a0a;
+    border: 1px solid rgba(255, 255, 255, 0.35);
+    border-radius: 0;
+}
+
+.multi-net-cv {
+    border-top: 1px solid #262626;
+}
+
+/* Viewport-fit overrides so single.html and multi.html fit on desktop without scrolling. */
+html.app-fit-viewport,
+html.app-fit-viewport body {
+    height: 100vh;
+    overflow: hidden;
+}
+
+html.app-fit-viewport body {
+    padding: 0;
+    display: block;
+}
+
+html.app-fit-viewport .app,
+html.app-fit-viewport .app.cnn-expanded {
+    max-width: none;
+}
+
+html.app-fit-viewport .workspace,
+html.app-fit-viewport .app.cnn-expanded .workspace {
+    grid-template-columns: 364px 264px 1fr;
+}
+
+html.app-fit-viewport .col-net,
+html.app-fit-viewport .app.cnn-expanded .col-net {
+    grid-column: auto;
+}
+
+html.app-fit-viewport .net-canvas-wrap,
+html.app-fit-viewport .app.cnn-expanded .net-canvas-wrap {
+    min-height: 640px;
+}
+
+html.app-fit-viewport .compare-cards {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+html.app-fit-viewport .multi-digits-row {
+    min-height: 418px;
+    max-height: 426px;
+    overflow-y: auto;
+    scrollbar-width: thin;
+    scrollbar-color: #444444 transparent;
+}
+
+html.app-fit-viewport .multi-empty {
+    align-self: center;
+}
+
+/* Drawing history modal and saved entry cards I added for single.html. */
+.history-count {
+    margin-left: 6px;
+    font-family: "Electrolize", Consolas, "Courier New", monospace;
+    font-size: 11px;
+    opacity: 0.78;
+}
+
+.history-modal-card {
+    width: min(760px, 94vw);
+    max-height: 84vh;
+    background: #0d0d0d;
+    border: 1px solid rgba(255, 255, 255, 0.55);
+    border-radius: 0;
+    padding: 18px 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+
+.history-modal-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid #262626;
+}
+
+.history-modal-sub {
+    margin-top: 2px;
+    font-family: "Electrolize", Consolas, "Courier New", monospace;
+    font-size: 11.5px;
+    color: #9a9a9a;
+}
+
+.history-modal-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.history-clear-btn {
+    padding: 5px 11px;
+    font-size: 11.5px;
+}
+
+.history-list {
+    flex: 1;
+    min-height: 160px;
+    max-height: calc(84vh - 96px);
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding-right: 4px;
+    scrollbar-width: thin;
+    scrollbar-color: #444444 transparent;
+}
+
+.history-empty {
+    padding: 36px 20px;
+    text-align: center;
+    color: #9a9a9a;
+    font-size: 13px;
+    line-height: 1.6;
+    border: 1px solid #242424;
+    background: #090909;
+}
+
+.history-item {
+    display: grid;
+    grid-template-columns: auto auto minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 16px;
+    padding: 12px 14px;
+    background: rgba(7, 7, 7, 0.85);
+    border: 1px solid rgba(255, 255, 255, 0.35);
+    border-radius: 0;
+}
+
+.history-thumb-col {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 5px;
+}
+
+.history-thumb-label {
+    font-family: "Electrolize", Consolas, "Courier New", monospace;
+    font-size: 9.5px;
+    letter-spacing: 0.5px;
+    color: #888888;
+}
+
+.history-thumb-box {
+    width: 72px;
+    height: 72px;
+    background: #000000;
+    border: 1px solid rgba(255, 255, 255, 0.35);
+    overflow: hidden;
+}
+
+.history-thumb-box img {
+    width: 100%;
+    height: 100%;
+    display: block;
+}
+
+.history-thumb-box.is-pixelated img {
+    image-rendering: pixelated;
+}
+
+.history-info {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    min-width: 0;
+}
+
+.history-pred-row {
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+.history-pred-digit {
+    font-family: "Electrolize", Consolas, "Courier New", monospace;
+    font-size: 28px;
+    font-weight: 700;
+    line-height: 1;
+    color: #f2f2f2;
+}
+
+.history-pred-conf {
+    font-family: "Electrolize", Consolas, "Courier New", monospace;
+    font-size: 12.5px;
+    color: #c8c8c8;
+}
+
+.history-corrected {
+    font-family: "Electrolize", Consolas, "Courier New", monospace;
+    font-size: 11px;
+    color: #0d0d0d;
+    background: #e8e8e8;
+    padding: 1px 6px;
+    font-weight: 700;
+}
+
+.history-model-row {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    flex-wrap: wrap;
+}
+
+.history-model-name {
+    font-size: 12.5px;
+    color: #d4d4d4;
+}
+
+.history-time {
+    font-family: "Electrolize", Consolas, "Courier New", monospace;
+    font-size: 11px;
+    color: #6e6e6e;
+}
+
+.history-load-btn {
+    padding: 7px 13px;
+    font-size: 12px;
+    cursor: pointer;
+}
+
+@media (max-width: 640px) {
+    .history-item {
+        grid-template-columns: auto auto;
+        gap: 12px;
+    }
+
+    .history-info {
+        grid-column: 1 / -1;
+    }
+
+    .history-load-btn {
+        grid-column: 1 / -1;
+        justify-self: start;
+    }
+}

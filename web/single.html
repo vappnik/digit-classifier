@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<!-- single.html - Interactive single-digit drawing sandbox with live neural network visualization. -->
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Single Digit - MNIST Recognizer</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Electrolize&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css" />
+    <link rel="stylesheet" href="single_theme.css" />
+    <script>document.documentElement.classList.add("page-loading");</script>
+</head>
+<body>
+    <div class="app">
+
+        <!-- Top header with my home link, drawing controls, and history or compare buttons. -->
+        <header class="header" id="mainHeader">
+            <a href="homepage.html" class="btn-back">Home</a>
+            <div class="header-center">
+                <h1>Live Digit Painter</h1>
+                <p class="subtitle">Left-click to draw &nbsp;|&nbsp; Right-click to erase</p>
+            </div>
+            <div class="header-actions">
+                <button id="openHistoryBtn" class="btn-compare" type="button">History <span id="historyCount" class="history-count">0</span></button>
+                <button id="openCompareBtn" class="btn-compare" type="button">Compare Models</button>
+            </div>
+        </header>
+
+        <!-- Main three-column layout for drawing, predictions, and my live network view. -->
+        <main class="workspace" id="mainView">
+
+            <!-- Left column holding my drawing canvas and the 28x28 preview the model sees. -->
+            <section class="col-left">
+                <div class="canvas-frame" id="drawCanvasFrame">
+                    <canvas id="drawCanvas" width="360" height="360"></canvas>
+                </div>
+
+                <div class="section-label center-label">MODEL INPUT (28x28)</div>
+
+                <div class="canvas-frame" id="previewCanvasFrame">
+                    <canvas id="previewCanvas" width="28" height="28"></canvas>
+                </div>
+            </section>
+
+            <!-- Middle column with my clear button, prediction readout, confidence bars, and model picker. -->
+            <section class="col-mid">
+                <button id="clearBtn" class="btn-primary" type="button">Clear</button>
+
+                <!-- Prediction box with my button for correcting wrong guesses. -->
+                <div class="panel prediction-panel" id="predictionPanel">
+                    <div class="panel-title">PREDICTION</div>
+                    <div id="resultDigit" class="result-digit">-</div>
+                    <div id="confText" class="conf-text">draw something!</div>
+
+                    <button id="wrongBtn" class="btn-subtle" type="button">Wrong guess?</button>
+
+                    <!-- Popup grid of 0-9 buttons that my single.js script populates. -->
+                    <div id="correctPopup" class="overlay-popup hidden">
+                        <div class="popup-title">SELECT TRUE DIGIT</div>
+                        <div id="digitGrid" class="digit-grid"></div>
+                    </div>
+                </div>
+
+                <!-- Confidence bars for digits 0 to 9, built in single.js. -->
+                <div class="panel confidence-panel" id="confidencePanel">
+                    <div class="panel-title">CONFIDENCE</div>
+                    <div id="barsContainer" class="bars-container"></div>
+                </div>
+
+                <!-- Model selector dropdown and training stats for whichever checkpoint I load. -->
+                <div class="panel model-panel" id="modelPanel">
+                    <div class="panel-header-row">
+                        <div class="panel-title">MODEL</div>
+                    </div>
+
+                    <div class="dropdown-wrap" id="modelDropdownWrap">
+                        <button id="modelSelectorBtn" class="selector-box" type="button">
+                            <span id="modelLabel" class="selector-text">Loading...</span>
+                        </button>
+                        <div id="modelMenu" class="dropdown-menu hidden"></div>
+                    </div>
+
+                    <div class="stats-grid">
+                        <span class="stat-name" id="statSizeLabel">Hidden neurons</span>
+                        <span class="stat-val" id="statNeurons">-</span>
+
+                        <span class="stat-name">Training images</span>
+                        <span class="stat-val" id="statImages">-</span>
+
+                        <span class="stat-name">Training epochs/iters</span>
+                        <span class="stat-val" id="statIters">-</span>
+
+                        <span class="stat-name">Training accuracy</span>
+                        <span class="stat-val" id="statAcc">-</span>
+
+                        <span class="stat-name">Training time</span>
+                        <span class="stat-val" id="statTime">-</span>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Right column showing my live neural network canvas. -->
+            <section class="col-net">
+                <div class="panel net-panel" id="netPanel">
+                    <div class="panel-header-row">
+                        <div class="panel-title">NEURAL NETWORK</div>
+                        <div class="net-header-right">
+                            <button id="rnnReplayBtn" class="btn-rnn-scan hidden" type="button">Replay Scan</button>
+                            <div id="netStatus" class="net-status">0 / 128 active</div>
+                        </div>
+                    </div>
+
+                    <div class="net-canvas-wrap">
+                        <canvas id="netCanvas"></canvas>
+
+                        <!-- Tooltip card that pops up when I hover over a neuron to see its weights. -->
+                        <div id="neuronTooltip" class="neuron-tooltip hidden">
+                            <div class="tooltip-top">
+                                <canvas id="weightTemplateCanvas" width="28" height="28"></canvas>
+                                <div>
+                                    <div id="tooltipTitle" class="tooltip-title"></div>
+                                    <div id="tooltipSub" class="tooltip-sub"></div>
+                                    <div id="tooltipVotes" class="tooltip-votes"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div id="netSummary" class="net-summary">
+                        Draw a digit to watch signals flow through the network.
+                    </div>
+
+                    <div class="net-legend">
+                        <span><i class="dot-active"></i> Active neuron</span>
+                        <span><i class="line-pos"></i> Excites (+)</span>
+                        <span><i class="line-neg"></i> Inhibits (−)</span>
+                        <span class="legend-tip">Hover any node to inspect</span>
+                    </div>
+                </div>
+            </section>
+
+        </main>
+
+        <!-- Side-by-side comparison view that stays hidden until I open Compare Models. -->
+        <section class="compare-view hidden" id="compareView">
+            <div class="compare-topbar">
+                <button id="backToMainBtn" class="btn-back" type="button">Back to Painter</button>
+                <div class="compare-heading">
+                    <h2>Model Comparison</h2>
+                    <p class="subtitle">Pick which models fight on the exact same drawing</p>
+                </div>
+            </div>
+
+            <!-- Toggle pills for choosing which of my models to compare at once. -->
+            <div class="panel compare-picker">
+                <div class="panel-title picker-title">CHOOSE MODELS TO COMPARE</div>
+                <div id="compareModelPills" class="model-pills"></div>
+            </div>
+
+            <!-- Shared canvas on the left and live prediction cards on the right. -->
+            <div class="compare-body">
+                <div class="compare-left">
+                    <div class="canvas-frame">
+                        <canvas id="compareDrawCanvas" width="360" height="360"></canvas>
+                    </div>
+
+                    <button id="compareClearBtn" class="btn-primary compare-clear" type="button">Clear</button>
+
+                    <div class="panel compare-preview-panel">
+                        <div class="panel-title">MODEL INPUT (28x28)</div>
+                        <div class="compare-preview-frame">
+                            <canvas id="comparePreviewCanvas" width="28" height="28"></canvas>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="compare-right">
+                    <div id="compareVerdict" class="compare-verdict">Draw a digit to start comparing models.</div>
+                    <div id="compareCards" class="compare-cards"></div>
+                </div>
+            </div>
+        </section>
+
+    </div>
+
+    <!-- Zoom modal for inspecting a CNN feature map or pooled map up close. -->
+    <div id="cnnMapModal" class="cnn-modal hidden" role="dialog" aria-modal="true" aria-labelledby="cnnModalTitle">
+        <div class="cnn-modal-card">
+            <div class="cnn-modal-head">
+                <div>
+                    <h3 id="cnnModalTitle" class="cnn-modal-title">Filter F0</h3>
+                    <div id="cnnModalSub" class="cnn-modal-sub"></div>
+                </div>
+                <button id="cnnModalClose" class="cnn-modal-close" type="button" aria-label="Close preview">&times;</button>
+            </div>
+
+            <div class="cnn-modal-canvas-wrap">
+                <canvas id="cnnModalCanvas" width="364" height="364"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <!-- History modal where I show past drawings, their 28x28 inputs, and what the model guessed. -->
+    <div id="historyModal" class="cnn-modal hidden" role="dialog" aria-modal="true" aria-labelledby="historyModalTitle">
+        <div class="history-modal-card">
+            <div class="history-modal-head">
+                <div>
+                    <h3 id="historyModalTitle" class="cnn-modal-title">Drawing History</h3>
+                    <div id="historyModalSub" class="history-modal-sub">0 drawings recorded</div>
+                </div>
+                <div class="history-modal-actions">
+                    <button id="clearHistoryBtn" class="btn-compare history-clear-btn hidden" type="button">Clear History</button>
+                    <button id="historyModalClose" class="cnn-modal-close" type="button" aria-label="Close history">&times;</button>
+                </div>
+            </div>
+
+            <div id="historyList" class="history-list"></div>
+        </div>
+    </div>
+
+    <!-- Spotlight overlay for my quick first-visit walkthrough. -->
+    <div id="guideOverlay" class="guide-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="guideTitle">
+        <svg id="guideMaskSvg" class="guide-mask-svg" aria-hidden="true">
+            <defs>
+                <filter id="guideHaloBlur" filterUnits="userSpaceOnUse" x="-200" y="-200" width="4000" height="4000">
+                    <feGaussianBlur id="guideBlurNode" stdDeviation="45" />
+                </filter>
+                <mask id="guideCutoutMask">
+                    <rect width="100%" height="100%" fill="#ffffff" />
+                    <rect id="guideMaskHalo" x="0" y="0" width="0" height="0" rx="10" fill="#454545" filter="url(#guideHaloBlur)" />
+                    <rect id="guideMaskClear" x="0" y="0" width="0" height="0" rx="4" fill="#000000" />
+                </mask>
+            </defs>
+            <rect width="100%" height="100%" fill="#06090d" mask="url(#guideCutoutMask)" />
+        </svg>
+        <div id="guideSpotlight" class="guide-spotlight"></div>
+        <div id="guideCard" class="guide-card">
+            <div class="guide-arrow" aria-hidden="true"></div>
+            <h2 id="guideTitle" class="guide-title"></h2>
+            <p id="guideText" class="guide-text"></p>
+            <div class="guide-footer">
+                <button id="guideNextBtn" class="guide-hint" type="button">
+                    Press <kbd>Enter</kbd> to continue
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script src="models_data.js"></script>
+    <script src="common.js"></script>
+    <script src="single.js"></script>
+</body>
+</html>
