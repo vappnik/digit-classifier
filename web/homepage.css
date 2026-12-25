@@ -1,0 +1,408 @@
+/* homepage.css - Dark charcoal theme and layout overrides I wrote for my main homepage. */
+
+:root {
+    --hp-bg: #0d0d0d;
+    --hp-surface: #111111;
+    --hp-surface-hover: #151515;
+    --hp-surface-active: #1f1f1f;
+    --hp-viz-bg: rgba(7, 7, 7, 0.72);
+    --hp-viz-border: rgba(255, 255, 255, 0.48);
+    --hp-well: #080808;
+    --hp-border: rgba(255, 255, 255, 0.8);
+    --hp-card-border: rgba(255, 255, 255, 0.55);
+    --hp-border-subtle: #242424;
+    --hp-text: #e4e4e4;
+    --hp-heading: #f2f2f2;
+    --hp-muted: #9a9a9a;
+    --hp-subtle: #6e6e6e;
+    --hp-cyan: #4cc9f0;
+    --hp-cyan-bright: #7ee4ff;
+    --hp-red: #c45555;
+}
+
+html,
+body {
+    min-height: 100vh;
+    margin: 0;
+    padding: 0;
+    background-color: var(--hp-bg) !important;
+    background-image: none;
+    color: var(--hp-text);
+    font-family: "Electrolize", "Segoe UI", Helvetica, Arial, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    overflow-x: hidden;
+    scrollbar-width: thin;
+    scrollbar-color: #2e2e2e #0d0d0d;
+}
+
+html::-webkit-scrollbar {
+    width: 6px;
+}
+
+html::-webkit-scrollbar-track {
+    background: #0d0d0d;
+}
+
+html::-webkit-scrollbar-thumb {
+    background: #2e2e2e;
+}
+
+html::-webkit-scrollbar-thumb:hover {
+    background: #484848;
+}
+
+button,
+input,
+select,
+textarea,
+code,
+pre,
+kbd {
+    font-family: "Electrolize", "Segoe UI", Helvetica, Arial, sans-serif;
+}
+
+#root {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+}
+
+.hp-title-gradient {
+    background: none;
+    -webkit-background-clip: initial;
+    background-clip: initial;
+    color: var(--hp-heading);
+}
+
+/* Borderless wrapper for my homepage chalkboard neural network image. */
+.hp-viz-surface {
+    border: none !important;
+    background: transparent !important;
+    box-shadow: none !important;
+    border-radius: 0 !important;
+}
+
+/* White left-to-right wipe hover effect I built for the homepage mode cards. */
+.hp-mode-btn {
+    position: relative;
+    overflow: hidden !important;
+    background: var(--hp-surface) !important;
+    border: 1px solid var(--hp-card-border) !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    transform: none !important;
+}
+
+.hp-mode-btn::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    pointer-events: none;
+    background: #dcdcdc;
+    transform: scaleX(0);
+    transform-origin: left center;
+    transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.12s ease;
+}
+
+.hp-mode-btn:hover {
+    background: var(--hp-surface) !important;
+    border-color: var(--hp-card-border) !important;
+    box-shadow: none !important;
+    transform: none !important;
+}
+
+.hp-mode-btn:hover::before {
+    transform: scaleX(1);
+}
+
+.hp-mode-btn:active {
+    border-color: var(--hp-card-border) !important;
+    box-shadow: none !important;
+    transform: none !important;
+}
+
+.hp-mode-btn:active::before {
+    background: #c0c0c0;
+}
+
+.hp-mode-btn .MuiCardActionArea-root {
+    position: relative;
+    z-index: 2;
+    background: transparent !important;
+}
+
+.hp-mode-btn .MuiCardActionArea-focusHighlight {
+    opacity: 0 !important;
+}
+
+/* Small bottom-right corner bracket that slides in over the white hover fill. */
+.hp-mode-btn .MuiCardActionArea-root::after {
+    content: "";
+    position: absolute;
+    right: 8px;
+    bottom: 8px;
+    width: 10px;
+    height: 10px;
+    border-right: 2px solid #0d0d0d;
+    border-bottom: 2px solid #0d0d0d;
+    opacity: 0;
+    transform: translate(-5px, -5px);
+    transition: opacity 0.18s ease, transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+    pointer-events: none;
+}
+
+.hp-mode-btn:hover .MuiCardActionArea-root::after {
+    opacity: 1;
+    transform: translate(0, 0);
+}
+
+.hp-mode-btn .MuiTypography-subtitle1,
+.hp-mode-btn .MuiTypography-body2 {
+    transition: color 0.18s ease;
+}
+
+.hp-mode-btn:hover .MuiTypography-subtitle1 {
+    color: #0d0d0d !important;
+}
+
+.hp-mode-btn:hover .MuiTypography-body2 {
+    color: #363636 !important;
+}
+
+/* Higher-contrast border and top accent line for my main sandbox mode cards. */
+.hp-mode-btn.hp-mode-sandbox {
+    background: #151515 !important;
+    border: 1px solid #d0d0d0 !important;
+    border-top: 2px solid #f2f2f2 !important;
+}
+
+.hp-mode-btn.hp-mode-sandbox:hover,
+.hp-mode-btn.hp-mode-sandbox:active {
+    background: #151515 !important;
+    border: 1px solid #d0d0d0 !important;
+    border-top: 2px solid #f2f2f2 !important;
+}
+
+/* Slightly dimmer styling for my two walkthrough guide cards. */
+.hp-mode-btn.hp-mode-guide {
+    background: #0a0a0a !important;
+    border: 1px solid #555555 !important;
+}
+
+.hp-mode-btn.hp-mode-guide:hover,
+.hp-mode-btn.hp-mode-guide:active {
+    background: #0a0a0a !important;
+    border: 1px solid #555555 !important;
+}
+
+.hp-mode-tag {
+    font-family: "Electrolize", Consolas, "Courier New", monospace;
+    font-size: 9.5px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    padding: 2px 6px;
+    flex-shrink: 0;
+    transition: color 0.18s ease, background-color 0.18s ease, border-color 0.18s ease;
+}
+
+.hp-mode-tag-sandbox {
+    color: #0d0d0d;
+    background: #e8e8e8;
+    border: 1px solid #e8e8e8;
+}
+
+.hp-mode-tag-guide {
+    color: #8a8a8a;
+    background: transparent;
+    border: 1px solid #383838;
+}
+
+.hp-mode-btn:hover .hp-mode-tag-sandbox {
+    color: #f2f2f2;
+    background: #0d0d0d;
+    border-color: #0d0d0d;
+}
+
+.hp-mode-btn:hover .hp-mode-tag-guide {
+    color: #0d0d0d;
+    background: transparent;
+    border-color: #0d0d0d;
+}
+
+.hp-mode-btn a:focus {
+    outline: none;
+}
+
+.hp-mode-btn a:focus-visible {
+    outline: 1px solid #8a8a8a;
+    outline-offset: -1px;
+}
+
+button:focus-visible,
+a:focus-visible {
+    outline: 1px solid #ffffff;
+    outline-offset: -1px;
+}
+
+/* Flat top navbar links and square hover-wipe buttons. */
+.hp-nav-link {
+    border-radius: 0 !important;
+    color: var(--hp-muted) !important;
+    background: transparent !important;
+    border: 1px solid transparent !important;
+    box-shadow: none !important;
+    transform: none !important;
+    transition: color 0.14s ease, background-color 0.14s ease !important;
+}
+
+.hp-nav-link:hover {
+    color: #ffffff !important;
+    background: var(--hp-surface-hover) !important;
+    border-color: transparent !important;
+}
+
+.hp-nav-link:active {
+    background: var(--hp-surface-active) !important;
+}
+
+/* White wipe hover effect for my flat action buttons like Draw Now. */
+.hp-btn-flat {
+    position: relative;
+    overflow: hidden;
+    z-index: 1;
+    height: 34px;
+    padding: 0 15px !important;
+    border-radius: 0 !important;
+    color: var(--hp-text) !important;
+    background: var(--hp-surface) !important;
+    border: 1px solid var(--hp-border) !important;
+    box-shadow: none !important;
+    transform: none !important;
+    font-size: 12.5px !important;
+    font-weight: 600 !important;
+    transition: color 0.18s ease !important;
+}
+
+.hp-btn-flat::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: #ffffff;
+    transform: scaleX(0);
+    transform-origin: left center;
+    transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.hp-btn-flat:hover {
+    color: #0d0d0d !important;
+    border-color: var(--hp-border) !important;
+}
+
+.hp-btn-flat:hover::before {
+    transform: scaleX(1);
+}
+
+.hp-btn-flat:active {
+    color: #0d0d0d !important;
+}
+
+.hp-btn-flat:active::before {
+    background: #cccccc;
+}
+
+/* Light-filled primary button that inverts to dark on hover. */
+.hp-btn-accent {
+    position: relative;
+    overflow: hidden;
+    z-index: 1;
+    height: 34px;
+    padding: 0 16px !important;
+    border-radius: 0 !important;
+    color: #0d0d0d !important;
+    background: #e8e8e8 !important;
+    border: 1px solid var(--hp-border) !important;
+    box-shadow: none !important;
+    transform: none !important;
+    font-size: 12.5px !important;
+    font-weight: 700 !important;
+    transition: color 0.18s ease !important;
+}
+
+.hp-btn-accent::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: #111111;
+    transform: scaleX(0);
+    transform-origin: left center;
+    transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.hp-btn-accent:hover {
+    color: #ffffff !important;
+    border-color: var(--hp-border) !important;
+    box-shadow: none !important;
+}
+
+.hp-btn-accent:hover::before {
+    transform: scaleX(1);
+}
+
+.hp-btn-accent:active::before {
+    background: #242424;
+}
+
+/* Display-only wrapper for my homepage neural network chalkboard diagram. */
+.hp-showcase-wrap {
+    position: relative;
+    flex: 1;
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--hp-bg);
+    overflow: hidden;
+    pointer-events: none;
+    user-select: none;
+}
+
+/* Feather all four edges and corners of the photo smoothly into the page background. */
+.hp-showcase-wrap::after {
+    content: "";
+    position: absolute;
+    inset: -2px;
+    pointer-events: none;
+    box-shadow: inset 0 0 0 4px #0d0d0d;
+    background:
+        linear-gradient(to bottom, #0d0d0d 0%, rgba(13, 13, 13, 0.78) 6%, rgba(13, 13, 13, 0) 16%),
+        linear-gradient(to top, #0d0d0d 0%, rgba(13, 13, 13, 0.78) 6%, rgba(13, 13, 13, 0) 16%),
+        linear-gradient(to right, #0d0d0d 0%, rgba(13, 13, 13, 0.78) 5%, rgba(13, 13, 13, 0) 14%),
+        linear-gradient(to left, #0d0d0d 0%, rgba(13, 13, 13, 0.78) 5%, rgba(13, 13, 13, 0) 14%);
+}
+
+.hp-showcase-img {
+    width: 100%;
+    height: 100%;
+    aspect-ratio: 16 / 9;
+    object-fit: cover;
+    transform: scale(1.02);
+    display: block;
+    pointer-events: none;
+    user-select: none;
+}
+
+#homeMnistMosaic {
+    width: 100%;
+    height: 100%;
+    display: block;
+    image-rendering: pixelated;
+}
+
+html.hp-fit-viewport,
+html.hp-fit-viewport body {
+    height: 100vh;
+    overflow: hidden;
+}

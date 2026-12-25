@@ -1,0 +1,661 @@
+<!DOCTYPE html>
+<!-- homepage.html - Main landing page I built for my digit classifier site. -->
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>MNIST Digit Classifier</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Electrolize&display=swap" rel="stylesheet">
+    <script>document.documentElement.classList.add("hp-loading");</script>
+    <style>html.hp-loading #root { opacity: 0; }</style>
+    <link rel="stylesheet" href="homepage.css" />
+</head>
+<body>
+    <div id="root"></div>
+
+    <!-- Loading React 18 and Material UI v5 from unpkg so I do not need a build step. -->
+    <script src="https://unpkg.com/react@18.3.1/umd/react.production.min.js" crossorigin></script>
+    <script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.production.min.js" crossorigin></script>
+    <script src="https://unpkg.com/@mui/material@5.16.7/umd/material-ui.production.min.js" crossorigin></script>
+
+    <!-- My MNIST sample digits and exported model weights. -->
+    <script src="mnist_samples.js"></script>
+    <script src="models_data.js"></script>
+
+    <script>
+        (function mountDarkMuiHomepage() {
+            const h = React.createElement;
+            const { useLayoutEffect, useRef } = React;
+            const {
+                ThemeProvider,
+                createTheme,
+                CssBaseline,
+                AppBar,
+                Toolbar,
+                Box,
+                Paper,
+                Card,
+                CardContent,
+                CardActionArea,
+                Typography,
+                Button,
+                Chip,
+                Stack
+            } = MaterialUI;
+
+            const exportedModels = Array.isArray(window.MNIST_MODELS) ? window.MNIST_MODELS : [];
+
+            function countModelParams(model) {
+                if (model.type === "vit") {
+                    const pDim = model.W_embed ? model.W_embed.length : 49;
+                    const D = model.stats && model.stats.embed_dim ? model.stats.embed_dim : (model.W_embed && model.W_embed[0] ? model.W_embed[0].length : 32);
+                    const F = model.stats && model.stats.ff_dim ? model.stats.ff_dim : (model.W_ff1 && model.W_ff1[0] ? model.W_ff1[0].length : D * 2);
+                    const N = model.stats && model.stats.num_patches ? model.stats.num_patches : 16;
+                    return (pDim * D + D) + (N * D) + (3 * D * D) + (D * F + F) + (F * D + D) + (10 * D + 10);
+                }
+                if (model.type === "rnn") {
+                    const H = model.stats && model.stats.hidden_size ? model.stats.hidden_size : (model.b_z ? model.b_z.length : 48);
+                    return 3 * (28 * H + H * H + H) + (10 * H + 10);
+                }
+                if (model.type === "cnn") {
+                    const filters = model.stats && model.stats.filters ? model.stats.filters : 0;
+                    const fSize = model.stats && model.stats.filter_size ? model.stats.filter_size : 3;
+                    const fcCols = model.fc_Weights && model.fc_Weights[0] ? model.fc_Weights[0].length : filters * 13 * 13;
+                    return (filters * fSize * fSize) + filters + (10 * fcCols) + 10;
+                }
+                const hidden = model.stats && model.stats.hidden_neurons ? model.stats.hidden_neurons : 0;
+                return (hidden * 784) + hidden + (10 * hidden) + 10;
+            }
+
+            function buildArchSummary(type, fallback) {
+                const list = exportedModels.filter(function (m) { return m.type === type; });
+                if (list.length === 0) {
+                    return fallback;
+                }
+                const best = list[0];
+                const paramsK = (countModelParams(best) / 1000).toFixed(1);
+                const acc = best.stats && typeof best.stats.training_accuracy === "number"
+                    ? (best.stats.training_accuracy * 100).toFixed(1) + "%"
+                    : "N/A";
+                const countLabel = list.length === 1 ? "1 model" : list.length + " models";
+                return countLabel + " - " + paramsK + "k params - " + acc;
+            }
+
+            const mlpArchSummary = buildArchSummary("mlp", "3 models - 101.8k params - 99.6%");
+            const cnnArchSummary = buildArchSummary("cnn", "3 models - 13.6k params - 99.2%");
+            const vitArchSummary = buildArchSummary("vit", "3 models - 9.7k params - 97.4%");
+            const rnnArchSummary = buildArchSummary("rnn", "3 models - 11.6k params - 99.7%");
+
+            // I set up a dark MUI theme with square corners so it matches the rest of my site.
+            const darkMuiTheme = createTheme({
+                palette: {
+                    mode: "dark",
+                    primary: {
+                        main: "#4cc9f0",
+                        light: "#7ee4ff",
+                        dark: "#35b2d9",
+                        contrastText: "#0d0d0d"
+                    },
+                    secondary: {
+                        main: "#c45555",
+                        light: "#e07070"
+                    },
+                    background: {
+                        default: "#0d0d0d",
+                        paper: "#161616"
+                    },
+                    text: {
+                        primary: "#e4e4e4",
+                        secondary: "#9a9a9a"
+                    },
+                    divider: "#2a2a2a"
+                },
+                shape: {
+                    borderRadius: 0
+                },
+                typography: {
+                    fontFamily: '"Electrolize", "Segoe UI", Helvetica, Arial, sans-serif',
+                    button: {
+                        textTransform: "none",
+                        fontWeight: 600
+                    }
+                },
+                components: {
+                    MuiButton: {
+                        defaultProps: {
+                            disableElevation: true,
+                            disableRipple: true
+                        },
+                        styleOverrides: {
+                            root: {
+                                borderRadius: 0,
+                                fontSize: 12.5,
+                                fontWeight: 600
+                            }
+                        }
+                    },
+                    MuiCardActionArea: {
+                        defaultProps: {
+                            disableRipple: true
+                        }
+                    },
+                    MuiCard: {
+                        styleOverrides: {
+                            root: {
+                                borderRadius: 0,
+                                boxShadow: "none",
+                                transition: "background-color 0.12s ease, border-color 0.12s ease"
+                            }
+                        }
+                    }
+                }
+            });
+
+            function MatIcon({ name, style }) {
+                return h("span", { className: "material-symbols-outlined", style }, name);
+            }
+
+            const SVG_NS = "http://www.w3.org/2000/svg";
+            function svgEl(tag, attrs, text) {
+                const node = document.createElementNS(SVG_NS, tag);
+                for (const [k, v] of Object.entries(attrs || {})) {
+                    node.setAttribute(k, String(v));
+                }
+                if (text !== undefined) node.textContent = text;
+                return node;
+            }
+
+            const MODE_CARDS = [
+                {
+                    href: "single.html",
+                    icon: "draw",
+                    title: "Single Digit",
+                    desc: "Draw one digit at a time, switch models, fix wrong guesses on the spot, and hover over neurons to see what they look for.",
+                    cta: "Interactive Sandbox"
+                },
+                {
+                    href: "multi.html",
+                    multiIcon: true,
+                    title: "Multi-Digit",
+                    desc: "Write a full number like 123 or 2026. Each digit is split left to right and shown with its own live neural network graph.",
+                    cta: "Sequence Mode"
+                },
+                {
+                    href: "training.html",
+                    icon: "sync",
+                    title: "How Training Works",
+                    desc: "See how the Python notebook teaches the network from scratch using 60,000 handwritten digits, mini-batches, backprop, and weight updates.",
+                    tag: "GUIDE"
+                },
+                {
+                    href: "single.html#compare",
+                    icon: "compare",
+                    title: "Compare Models",
+                    desc: "Draw one digit and test multiple models side by side across MLP, CNN, ViT, and RNN to see where they agree or disagree.",
+                    tag: "COMPARE"
+                }
+            ];
+
+            function BrandLogoSvg() {
+                const l1 = [10, 18];
+                const l2 = [5, 11, 17, 23];
+                const l3 = [5, 11, 17, 23];
+                const l4 = [14];
+                const l2ToL3 = [[0,0],[0,1],[1,0],[1,1],[1,2],[2,1],[2,2],[2,3],[3,2],[3,3]];
+
+                return h(
+                    "svg",
+                    { width: 28, height: 24, viewBox: "0 0 32 28", fill: "none", "aria-hidden": "true" },
+                    ...l1.flatMap((y1, i) => l2.map((y2, j) =>
+                        h("line", { key: `e12-${i}-${j}`, x1: 4, y1, x2: 12, y2, stroke: "#4cc9f0", strokeWidth: 0.95, strokeOpacity: 0.58 })
+                    )),
+                    ...l2ToL3.map(([i, j]) =>
+                        h("line", { key: `e23-${i}-${j}`, x1: 12, y1: l2[i], x2: 20, y2: l3[j], stroke: "#9a9a9a", strokeWidth: 0.95, strokeOpacity: 0.52 })
+                    ),
+                    ...l3.map((y3, i) =>
+                        h("line", { key: `e34-${i}`, x1: 20, y1: y3, x2: 28, y2: l4[0], stroke: "#c45555", strokeWidth: 1.05, strokeOpacity: 0.78 })
+                    ),
+                    ...l1.map((cy, i) => h("circle", { key: `n1-${i}`, cx: 4, cy, r: 1.9, fill: "#4cc9f0" })),
+                    ...l2.map((cy, i) => h("circle", { key: `n2-${i}`, cx: 12, cy, r: 1.75, fill: "#7ee4ff" })),
+                    ...l3.map((cy, i) => h("circle", { key: `n3-${i}`, cx: 20, cy, r: 1.75, fill: "#c8c8c8" })),
+                    h("circle", { cx: 28, cy: l4[0], r: 2.15, fill: "#c45555" })
+                );
+            }
+
+            function DarkMuiHomepage() {
+                const mosaicRef = useRef(null);
+
+                useLayoutEffect(() => {
+                    // Draw the 8x8 grid of sample MNIST digits for the dataset card.
+                    const mosaicCv = mosaicRef.current;
+                    if (mosaicCv) {
+                        const mCtx = mosaicCv.getContext("2d");
+                        const samples = Array.isArray(window.MNIST_SAMPLES) ? window.MNIST_SAMPLES : [];
+                        const cols = 8;
+                        const tile = mosaicCv.width / cols;
+                        mCtx.fillStyle = "#06090d";
+                        mCtx.fillRect(0, 0, mosaicCv.width, mosaicCv.height);
+                        if (samples.length > 0) {
+                            const off = document.createElement("canvas");
+                            off.width = 28; off.height = 28;
+                            const oCtx = off.getContext("2d");
+                            const imgData = oCtx.createImageData(28, 28);
+                            for (let idx = 0; idx < 64; idx++) {
+                                const px = samples[(idx * 7 + 3) % samples.length].pixels;
+                                const d = imgData.data;
+                                for (let p = 0; p < 784; p++) {
+                                    const v = Math.min(255, Math.round(px[p] * 1.05));
+                                    const k = p * 4;
+                                    d[k] = v; d[k + 1] = v; d[k + 2] = v; d[k + 3] = 255;
+                                }
+                                oCtx.putImageData(imgData, 0, 0);
+                                mCtx.drawImage(off, (idx % cols) * tile + 1, Math.floor(idx / cols) * tile + 1, tile - 2, tile - 2);
+                            }
+                        }
+                        mCtx.strokeStyle = "rgba(255, 255, 255, 0.11)";
+                        mCtx.lineWidth = 1;
+                        for (let i = 1; i < cols; i++) {
+                            const p = i * tile + 0.5;
+                            mCtx.beginPath(); mCtx.moveTo(p, 0); mCtx.lineTo(p, mosaicCv.height); mCtx.stroke();
+                            mCtx.beginPath(); mCtx.moveTo(0, p); mCtx.lineTo(mosaicCv.width, p); mCtx.stroke();
+                        }
+                    }
+
+                    // Scale the desktop layout down if needed so my whole homepage fits without scrolling.
+                    const rootEl = document.getElementById("root");
+                    const BASE_WIDTH = 1420;
+                    const MIN_DESKTOP_WIDTH = 900;
+
+                    function fitToViewport() {
+                        if (!rootEl) return;
+                        const vw = window.innerWidth;
+                        const vh = window.innerHeight;
+
+                        if (vw < MIN_DESKTOP_WIDTH) {
+                            document.documentElement.classList.remove("hp-fit-viewport");
+                            rootEl.style.width = "";
+                            rootEl.style.minHeight = "";
+                            rootEl.style.height = "";
+                            rootEl.style.transform = "";
+                            rootEl.style.transformOrigin = "";
+                            try { sessionStorage.setItem("hp_viewport_scale", JSON.stringify({ vw, vh, scale: 1 })); } catch (_) {}
+                            return;
+                        }
+
+                        document.documentElement.classList.add("hp-fit-viewport");
+                        rootEl.style.transform = "none";
+                        rootEl.style.width = Math.max(vw, BASE_WIDTH) + "px";
+                        rootEl.style.minHeight = "0";
+                        rootEl.style.height = "auto";
+
+                        const contentH = rootEl.scrollHeight;
+                        const scale = Math.min(1, vw / BASE_WIDTH, vh / contentH);
+                        try { sessionStorage.setItem("hp_viewport_scale", JSON.stringify({ vw, vh, scale })); } catch (_) {}
+
+                        if (scale < 1) {
+                            rootEl.style.width = (vw / scale) + "px";
+                            rootEl.style.minHeight = (vh / scale) + "px";
+                            rootEl.style.transformOrigin = "top left";
+                            rootEl.style.transform = `scale(${scale})`;
+                        } else {
+                            rootEl.style.width = "100%";
+                            rootEl.style.minHeight = "100vh";
+                            rootEl.style.transformOrigin = "";
+                            rootEl.style.transform = "none";
+                        }
+                    }
+
+                    fitToViewport();
+                    document.documentElement.classList.remove("hp-loading");
+                    window.addEventListener("resize", fitToViewport);
+                    function onPageShow() {
+                        if (document.activeElement && document.activeElement.tagName === "A") {
+                            document.activeElement.blur();
+                        }
+                    }
+                    window.addEventListener("pageshow", onPageShow);
+                    if (document.fonts && document.fonts.ready) {
+                        document.fonts.ready.then(fitToViewport);
+                    }
+
+                    return () => {
+                        window.removeEventListener("resize", fitToViewport);
+                        window.removeEventListener("pageshow", onPageShow);
+                        document.documentElement.classList.remove("hp-fit-viewport");
+                    };
+                }, []);
+
+                return h(
+                    ThemeProvider,
+                    { theme: darkMuiTheme },
+                    h(CssBaseline),
+
+                    // Top navigation bar with my logo and main page links.
+                    h(
+                        AppBar,
+                        {
+                            position: "static",
+                            elevation: 0,
+                            sx: {
+                                bgcolor: "#0d0d0d",
+                                borderBottom: "1px solid #262626"
+                            }
+                        },
+                        h(
+                            Toolbar,
+                            {
+                                sx: {
+                                    width: "100%",
+                                    maxWidth: 1420,
+                                    mx: "auto",
+                                    minHeight: "58px !important",
+                                    px: "28px !important",
+                                    justifyContent: "space-between",
+                                    gap: 2
+                                }
+                            },
+                            h(
+                                Stack,
+                                { direction: "row", alignItems: "center", spacing: 1.25 },
+                                h(BrandLogoSvg),
+                                h(Typography, { variant: "subtitle1", sx: { fontWeight: 700, fontSize: 15, color: "#f2f2f2", letterSpacing: "-0.01em" } }, "MNIST Digit Classifier")
+                            ),
+                            h(
+                                Stack,
+                                { direction: "row", alignItems: "center", spacing: 2.5 },
+                                h(
+                                    Stack,
+                                    { direction: "row", spacing: 0.5, sx: { display: { xs: "none", md: "flex" } } },
+                                    [
+                                        { label: "About", href: "about.html" },
+                                        { label: "Benchmarks", href: "benchmarks.html" },
+                                        { label: "GitHub", href: "https://github.com/vappnik/digit-classifier" }
+                                    ].map((item) =>
+                                        h(Button, {
+                                            key: item.label,
+                                            component: "a",
+                                            href: item.href,
+                                            size: "small",
+                                            className: "hp-nav-link",
+                                            sx: { px: 1.3 }
+                                        }, item.label)
+                                    )
+                                ),
+                                h(Button, {
+                                    component: "a",
+                                    href: "single.html",
+                                    size: "small",
+                                    className: "hp-btn-accent"
+                                }, "Try Live Sandbox")
+                            )
+                        )
+                    ),
+
+                    // Main page container right below the navbar.
+                    h(
+                        Box,
+                        {
+                            component: "main",
+                            sx: {
+                                width: "100%",
+                                maxWidth: 1420,
+                                mx: "auto",
+                                px: "28px",
+                                pt: "38px",
+                                pb: "24px",
+                                display: "flex",
+                                flexDirection: "column",
+                                gap: "22px"
+                            }
+                        },
+
+                        // Main title and short intro for my project.
+                        h(
+                            Box,
+                            { sx: { display: "flex", flexDirection: "column", gap: "10px" } },
+                            h(
+                                Typography,
+                                { variant: "h3", component: "h1", sx: { fontSize: { xs: 32, md: 44 }, fontWeight: 700, lineHeight: 1.08, letterSpacing: "-0.02em", color: "#f2f2f2" } },
+                                "Handwritten Digit ",
+                                h("span", { className: "hp-title-gradient" }, "Classifier")
+                            ),
+                            h(
+                                Typography,
+                                { variant: "body1", sx: { maxWidth: 980, fontSize: 16, lineHeight: 1.55, color: "#9a9a9a" } },
+                                "A handwritten digit recognizer built from scratch, handling weights, biases, and learning mechanics directly with raw math.",
+                                h("br"),
+                                "Understand the core fundamentals of neural networks and image recognition live in your browser."
+                            )
+                        ),
+
+                        // Middle grid holding my live network visualizer on the left and project details on the right.
+                        h(
+                            Box,
+                            {
+                                sx: {
+                                    display: "grid",
+                                    gridTemplateColumns: { xs: "1fr", md: "minmax(0, 1.85fr) minmax(0, 1fr)" },
+                                    gap: "18px",
+                                    alignItems: "stretch"
+                                }
+                            },
+
+                            // Left panel showing my angled chalkboard neural network math diagram.
+                            h(
+                                Box,
+                                {
+                                    className: "hp-viz-surface",
+                                    sx: { p: 0, display: "flex", flexDirection: "column" }
+                                },
+                                h(
+                                    Box,
+                                    { className: "hp-showcase-wrap" },
+                                    h("img", {
+                                        src: "neural_chalkboard.jpg",
+                                        width: 1344,
+                                        height: 756,
+                                        className: "hp-showcase-img",
+                                        alt: "Angled dark chalkboard photograph with white chalk neural network math diagram showing a 28x28 handwritten digit 3, weights, biases, ReLU activation, and softmax probabilities for 0 through 9"
+                                    })
+                                )
+                            ),
+
+                            // Right column with my dataset link, architecture list, and pure NumPy note.
+                            h(
+                                Box,
+                                { sx: { display: "flex", flexDirection: "column", gap: "16px" } },
+
+                                // Clickable card that opens my MNIST dataset browser.
+                                h(
+                                    Card,
+                                    { elevation: 0, className: "hp-mode-btn", sx: { minHeight: 184 } },
+                                    h(
+                                        CardActionArea,
+                                        { component: "a", href: "dataset.html", sx: { height: "100%", p: "16px 18px", display: "flex", alignItems: "stretch", justifyContent: "space-between", gap: "16px" } },
+                                        h(
+                                            Box,
+                                            { sx: { display: "flex", flexDirection: "column", justifyContent: "space-between", gap: "8px" } },
+                                            h(
+                                                Box,
+                                                { sx: { display: "flex", flexDirection: "column", gap: "8px" } },
+                                                h(Typography, { variant: "subtitle1", sx: { fontSize: 15.5, fontWeight: 700, color: "#f2f2f2" } }, "60,000 Images"),
+                                                h(
+                                                    Typography,
+                                                    { variant: "body2", sx: { fontSize: 12.5, lineHeight: 1.56, color: "#9a9a9a" } },
+                                                    "Model training was conducted exclusively using the MNIST image dataset. Click to browse through it."
+                                                )
+                                            )
+                                        ),
+                                        h(
+                                            Box,
+                                            { sx: { width: 146, height: 146, flexShrink: 0, alignSelf: "center", bgcolor: "#080808", border: "1px solid #333333", borderRadius: 0, overflow: "hidden" } },
+                                            h("canvas", { id: "homeMnistMosaic", ref: mosaicRef, width: 160, height: 160 })
+                                        )
+                                    )
+                                ),
+
+                                // Overview of the four model architectures I trained.
+                                h(
+                                    Box,
+                                    {
+                                        sx: {
+                                            flex: 1,
+                                            px: "2px",
+                                            pt: "4px",
+                                            display: "flex",
+                                            flexDirection: "column",
+                                            justifyContent: "space-between",
+                                            gap: "14px"
+                                        }
+                                    },
+                                    h(
+                                        Box,
+                                        { sx: { display: "flex", flexDirection: "column", gap: "8px" } },
+                                        h(Typography, { variant: "subtitle1", sx: { fontSize: 15.5, fontWeight: 700, color: "#f2f2f2" } }, "Four Architectures"),
+                                        h(
+                                            Typography,
+                                            { variant: "body2", sx: { fontSize: 13, lineHeight: 1.55, color: "#9a9a9a" } },
+                                            "Switch between the four architectures used to train the MNIST digit classifier."
+                                        ),
+                                        h(
+                                            Stack,
+                                            { spacing: 0, sx: { pt: "2px" } },
+                                            [
+                                                { name: "Multilayer Perceptron NN", summary: mlpArchSummary, dot: "#c45555" },
+                                                { name: "Convolutional NN", summary: cnnArchSummary, dot: "#4cc9f0" },
+                                                { name: "Vision Transformer (ViT)", summary: vitArchSummary, dot: "#a78bfa" },
+                                                { name: "Recurrent NN (GRU)", summary: rnnArchSummary, dot: "#e0a938" }
+                                            ].map((arch, idx) =>
+                                                h(
+                                                    Stack,
+                                                    {
+                                                        key: arch.name,
+                                                        direction: "row", alignItems: "center", justifyContent: "space-between",
+                                                        sx: {
+                                                            py: 0.75,
+                                                            borderBottom: idx < 3 ? "1px solid #222222" : "none"
+                                                        }
+                                                    },
+                                                    h(
+                                                        Stack,
+                                                        { direction: "row", alignItems: "center", spacing: 1 },
+                                                        h(Box, { sx: { width: 6, height: 6, borderRadius: 0, bgcolor: arch.dot, flexShrink: 0 } }),
+                                                        h(Typography, { sx: { fontSize: 12.5, fontWeight: 500, color: "#e4e4e4" } }, arch.name)
+                                                    ),
+                                                    h(Typography, { sx: { fontFamily: '"Electrolize", Consolas, "Courier New", monospace', fontSize: 11.5, color: "#9a9a9a" } }, arch.summary)
+                                                )
+                                            )
+                                        )
+                                    ),
+                                    h(Box, { sx: { borderTop: "1px solid #262626" } }),
+                                    h(
+                                        Box,
+                                        { sx: { display: "flex", flexDirection: "column", gap: "5px" } },
+                                        h(Typography, { variant: "subtitle1", sx: { fontSize: 15.5, fontWeight: 700, color: "#f2f2f2" } }, "Built in pure NumPy"),
+                                        h(
+                                            Typography,
+                                            { variant: "body2", sx: { fontSize: 13, lineHeight: 1.58, color: "#9a9a9a" } },
+                                            "The model was trained and coded entirely in pure math with NumPy, without any deep learning frameworks."
+                                        )
+                                    )
+                                )
+                            )
+                        ),
+
+                        // Bottom row splitting my two interactive drawing pages from my two walkthrough guides.
+                        h(
+                            Box,
+                            {
+                                sx: {
+                                    display: "grid",
+                                    gridTemplateColumns: { xs: "1fr", md: "minmax(0, 1fr) 1px minmax(0, 1fr)" },
+                                    gap: { xs: "18px", md: "20px" },
+                                    alignItems: "stretch"
+                                }
+                            },
+                            // Left pair of cards for my single-digit and multi-digit drawing sandboxes.
+                            h(
+                                Box,
+                                {
+                                    sx: {
+                                        display: "grid",
+                                        gridTemplateColumns: { xs: "1fr", sm: "repeat(2, 1fr)" },
+                                        gap: "14px"
+                                    }
+                                },
+                                MODE_CARDS.slice(0, 2).map((card) =>
+                                    h(
+                                        Card,
+                                        { key: card.href, elevation: 0, className: "hp-mode-btn hp-mode-sandbox" },
+                                        h(
+                                            CardActionArea,
+                                            { component: "a", href: card.href, sx: { height: "100%", display: "flex", flexDirection: "column", alignItems: "stretch" } },
+                                            h(
+                                                CardContent,
+                                                { sx: { flex: 1, p: "15px 17px !important", display: "flex", flexDirection: "column", gap: "8px" } },
+                                                h(
+                                                    Box,
+                                                    { sx: { display: "flex", alignItems: "center", justifyContent: "space-between", gap: "8px" } },
+                                                    h(Typography, { variant: "subtitle1", sx: { fontSize: 15.5, fontWeight: 700, color: "#f2f2f2" } }, card.title),
+                                                    h("span", { className: "hp-mode-tag hp-mode-tag-sandbox" }, "DRAW")
+                                                ),
+                                                h(Typography, { variant: "body2", sx: { flex: 1, fontSize: 12.5, lineHeight: 1.54, color: "#a6a6a6" } }, card.desc)
+                                            )
+                                        )
+                                    )
+                                )
+                            ),
+
+                            // Thin vertical line separating my sandbox cards from my guide cards on desktop.
+                            h(Box, {
+                                sx: {
+                                    display: { xs: "none", md: "block" },
+                                    bgcolor: "#2c2c2c",
+                                    my: "4px"
+                                }
+                            }),
+
+                            // Right pair of cards for my training guide and side-by-side model comparison.
+                            h(
+                                Box,
+                                {
+                                    sx: {
+                                        display: "grid",
+                                        gridTemplateColumns: { xs: "1fr", sm: "repeat(2, 1fr)" },
+                                        gap: "14px"
+                                    }
+                                },
+                                MODE_CARDS.slice(2, 4).map((card) =>
+                                    h(
+                                        Card,
+                                        { key: card.href, elevation: 0, className: "hp-mode-btn hp-mode-guide" },
+                                        h(
+                                            CardActionArea,
+                                            { component: "a", href: card.href, sx: { height: "100%", display: "flex", flexDirection: "column", alignItems: "stretch" } },
+                                            h(
+                                                CardContent,
+                                                { sx: { flex: 1, p: "15px 17px !important", display: "flex", flexDirection: "column", gap: "8px" } },
+                                                h(
+                                                    Box,
+                                                    { sx: { display: "flex", alignItems: "center", justifyContent: "space-between", gap: "8px" } },
+                                                    h(Typography, { variant: "subtitle1", sx: { fontSize: 15, fontWeight: 600, color: "#dcdcdc" } }, card.title),
+                                                    h("span", { className: "hp-mode-tag hp-mode-tag-guide" }, card.tag || "GUIDE")
+                                                ),
+                                                h(Typography, { variant: "body2", sx: { flex: 1, fontSize: 12.5, lineHeight: 1.54, color: "#858585" } }, card.desc)
+                                            )
+                                        )
+                                    )
+                                )
+                            )
+                        )
+                    )
+                );
+            }
+
+            ReactDOM.createRoot(document.getElementById("root")).render(h(DarkMuiHomepage));
+        })();
+    </script>
+</body>
+</html>

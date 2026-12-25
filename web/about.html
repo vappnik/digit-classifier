@@ -1,0 +1,917 @@
+<!DOCTYPE html>
+<!-- about.html - Background page explaining why I built this project and how everything runs locally. -->
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>About - MNIST Digit Classifier</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Electrolize&display=swap" rel="stylesheet">
+    <script>
+        (function preScaleAbout() {
+            var vw = window.innerWidth;
+            var vh = window.innerHeight;
+            if (vw < 900) return;
+            var scale = Math.min(1, vw / 1420, vh / 860);
+            try {
+                var saved = JSON.parse(sessionStorage.getItem("hp_viewport_scale") || "null");
+                if (saved && typeof saved.scale === "number" && saved.scale > 0.3 && saved.scale <= 1 && Math.abs(saved.vw - vw) <= 24 && Math.abs(saved.vh - vh) <= 40) {
+                    scale = saved.scale;
+                }
+            } catch (_) {}
+            if (scale < 1) {
+                document.documentElement.style.setProperty("--ab-scale", String(scale));
+                document.documentElement.style.setProperty("--ab-width", (vw / scale) + "px");
+            } else {
+                document.documentElement.style.setProperty("--ab-scale", "1");
+                document.documentElement.style.setProperty("--ab-width", vw + "px");
+            }
+        })();
+    </script>
+    <link rel="stylesheet" href="homepage.css" />
+    <style>
+        /* Wrapper I use so this page matches the exact desktop scale of my homepage on first load. */
+        #abViewport {
+            width: 100%;
+            overflow: hidden;
+        }
+
+        #abShell {
+            width: var(--ab-width, 100%);
+            transform: scale(var(--ab-scale, 1));
+            transform-origin: top left;
+        }
+
+        /* Matching the font, square corners, and dark charcoal look from my homepage. */
+        .ab-nav {
+            position: static;
+            background: #0d0d0d;
+            border-bottom: 1px solid #262626;
+        }
+
+        .ab-nav-inner {
+            max-width: 1420px;
+            margin: 0 auto;
+            min-height: 58px;
+            padding: 0 28px;
+            box-sizing: border-box;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+        }
+
+        .ab-brand {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            text-decoration: none;
+            color: #f2f2f2;
+            font-weight: 700;
+            font-size: 15px;
+            letter-spacing: -0.01em;
+        }
+
+        .ab-nav-right {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+
+        .ab-nav-links {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            flex-wrap: wrap;
+        }
+
+        .ab-nav-link {
+            text-decoration: none;
+            color: #9a9a9a;
+            font-size: 12.5px;
+            font-weight: 600;
+            padding: 6px 10px;
+            border-radius: 0;
+            border: 1px solid transparent;
+            transition: color 0.14s ease, background-color 0.14s ease;
+        }
+
+        .ab-nav-link:hover {
+            color: #ffffff;
+            background: #151515;
+            border-color: transparent;
+        }
+
+        .ab-nav-link:active {
+            background: #1f1f1f;
+        }
+
+        .ab-nav-link.is-active {
+            color: #ffffff;
+            background: #151515;
+            border-color: transparent;
+        }
+
+        .ab-nav-ctas {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .ab-nav-or {
+            color: #6e6e6e;
+            font-size: 12px;
+        }
+
+        .ab-btn {
+            position: relative;
+            overflow: hidden;
+            z-index: 1;
+            text-decoration: none;
+            font-size: 12.5px;
+            font-weight: 600;
+            height: 34px;
+            padding: 0 15px;
+            border-radius: 0;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            transition: color 0.18s ease;
+        }
+
+        .ab-btn::before {
+            content: "";
+            position: absolute;
+            inset: 0;
+            z-index: -1;
+            background: #ffffff;
+            transform: scaleX(0);
+            transform-origin: left center;
+            transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        .ab-btn:hover::before {
+            transform: scaleX(1);
+        }
+
+        .ab-btn-muted {
+            color: #e4e4e4;
+            background: #111111;
+            border: 1px solid rgba(255, 255, 255, 0.8);
+        }
+
+        .ab-btn-muted:hover {
+            color: #0d0d0d;
+            border-color: rgba(255, 255, 255, 0.8);
+        }
+
+        .ab-btn-muted:active::before {
+            background: #cccccc;
+        }
+
+        .ab-btn-primary {
+            color: #0d0d0d;
+            font-weight: 700;
+            background: #e8e8e8;
+            border: 1px solid rgba(255, 255, 255, 0.8);
+        }
+
+        .ab-btn-primary::before {
+            background: #111111;
+        }
+
+        .ab-btn-primary:hover {
+            color: #ffffff;
+            border-color: rgba(255, 255, 255, 0.8);
+        }
+
+        .ab-btn-primary:active::before {
+            background: #242424;
+        }
+
+        .ab-main {
+            max-width: 1120px;
+            width: 100%;
+            margin: 0 auto;
+            padding: 36px 28px 64px;
+            box-sizing: border-box;
+            display: flex;
+            flex-direction: column;
+            gap: 32px;
+        }
+
+        .ab-hero {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            max-width: 720px;
+        }
+
+        .ab-title {
+            margin: 0;
+            font-size: 30px;
+            font-weight: 700;
+            letter-spacing: -0.02em;
+            line-height: 1.12;
+            color: #f2f2f2;
+        }
+
+        .ab-lead {
+            margin: 0;
+            font-size: 13.5px;
+            line-height: 1.62;
+            color: #9a9a9a;
+        }
+
+        .ab-divider {
+            border: none;
+            border-top: 1px solid #262626;
+            margin: 0;
+        }
+
+        .ab-section {
+            display: grid;
+            grid-template-columns: minmax(0, 230px) minmax(0, 1fr);
+            gap: 20px 36px;
+            align-items: start;
+        }
+
+        .ab-section-head {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .ab-section-title {
+            margin: 0;
+            font-size: 15.5px;
+            font-weight: 700;
+            color: #f2f2f2;
+            line-height: 1.3;
+        }
+
+        .ab-section-sub {
+            margin: 0;
+            font-size: 12.5px;
+            line-height: 1.5;
+            color: #6e6e6e;
+        }
+
+        .ab-prose {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            max-width: 700px;
+        }
+
+        .ab-prose p {
+            margin: 0;
+            font-size: 13px;
+            line-height: 1.65;
+            color: #c8c8c8;
+        }
+
+        .ab-prose strong {
+            color: #f2f2f2;
+            font-weight: 600;
+        }
+
+        .ab-prose code,
+        .ab-section-sub code {
+            font-family: "Electrolize", Consolas, "Courier New", monospace;
+            font-size: 12px;
+            color: #7ee4ff;
+            background: #161616;
+            border: 1px solid #2a2a2a;
+            padding: 0 4px;
+        }
+
+        /* Red callout box for my disclaimer about what this site is not meant to be. */
+        .ab-warning {
+            background: rgba(196, 85, 85, 0.11);
+            border: 1px solid rgba(224, 92, 92, 0.55);
+            border-left: 3px solid #e05252;
+            border-radius: 0;
+            padding: 14px 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 7px;
+        }
+
+        .ab-warning-head {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .ab-warning-icon {
+            flex-shrink: 0;
+            color: #e05252;
+        }
+
+        .ab-warning-badge {
+            font-family: "Electrolize", Consolas, "Courier New", monospace;
+            font-size: 10.5px;
+            font-weight: 700;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            color: #0d0d0d;
+            background: #e05252;
+            padding: 1px 6px;
+        }
+
+        .ab-warning-title {
+            margin: 0;
+            font-size: 13.5px;
+            font-weight: 700;
+            color: #ff8c8c;
+        }
+
+        .ab-warning p {
+            margin: 0;
+            font-size: 12.8px;
+            line-height: 1.62;
+            color: #e6d4d4;
+        }
+
+        .ab-points {
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+
+        .ab-point {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            padding-top: 14px;
+            border-top: 1px solid #222222;
+        }
+
+        .ab-point:first-child {
+            padding-top: 0;
+            border-top: none;
+        }
+
+        .ab-point-title {
+            margin: 0;
+            font-size: 13.5px;
+            font-weight: 700;
+            color: #f2f2f2;
+        }
+
+        .ab-point p {
+            margin: 0;
+            font-size: 13px;
+            line-height: 1.62;
+            color: #9a9a9a;
+        }
+
+        .ab-facts {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 12px;
+        }
+
+        .ab-fact {
+            background: rgba(7, 7, 7, 0.72);
+            border: 1px solid rgba(255, 255, 255, 0.48);
+            border-radius: 0;
+            padding: 14px 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 3px;
+        }
+
+        .ab-fact-val {
+            font-family: "Electrolize", Consolas, "Courier New", monospace;
+            font-size: 19px;
+            font-weight: 700;
+            color: #f2f2f2;
+        }
+
+        .ab-fact-val.cyan {
+            color: #4cc9f0;
+        }
+
+        .ab-fact-val.red {
+            color: #c45555;
+        }
+
+        .ab-fact-label {
+            font-size: 12.5px;
+            font-weight: 600;
+            color: #e4e4e4;
+        }
+
+        .ab-fact-sub {
+            font-size: 11.5px;
+            color: #6e6e6e;
+            line-height: 1.4;
+        }
+
+        .ab-arch-stack {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .ab-arch-group {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .ab-arch-head {
+            display: flex;
+            align-items: baseline;
+            justify-content: space-between;
+            gap: 12px;
+            padding-bottom: 5px;
+            border-bottom: 1px solid #2a2a2a;
+        }
+
+        .ab-arch-name {
+            font-size: 13px;
+            font-weight: 700;
+        }
+
+        .ab-arch-name.mlp { color: #e07070; }
+        .ab-arch-name.cnn { color: #4cc9f0; }
+        .ab-arch-name.vit { color: #a78bfa; }
+        .ab-arch-name.rnn { color: #e0a938; }
+
+        .ab-arch-file {
+            font-family: "Electrolize", Consolas, "Courier New", monospace;
+            font-size: 11px;
+            color: #6e6e6e;
+        }
+
+        .ab-model-rows {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .ab-model-row {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) auto auto;
+            gap: 16px;
+            align-items: center;
+            padding: 7px 2px;
+            border-bottom: 1px solid #1e1e1e;
+            font-size: 12.5px;
+        }
+
+        .ab-model-row:last-child {
+            border-bottom: none;
+        }
+
+        .ab-model-label {
+            color: #c8c8c8;
+        }
+
+        .ab-model-params {
+            font-family: "Electrolize", Consolas, "Courier New", monospace;
+            font-size: 11.5px;
+            color: #6e6e6e;
+        }
+
+        .ab-model-acc {
+            font-family: "Electrolize", Consolas, "Courier New", monospace;
+            font-size: 12px;
+            font-weight: 700;
+            color: #f2f2f2;
+            min-width: 54px;
+            text-align: right;
+        }
+
+        @media (max-width: 900px) {
+            .ab-section {
+                grid-template-columns: 1fr;
+                gap: 14px;
+            }
+            .ab-facts {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+            .ab-nav-links {
+                display: none;
+            }
+        }
+
+        @media (max-width: 520px) {
+            .ab-facts {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div id="abViewport">
+    <div id="abShell">
+    <nav class="ab-nav">
+        <div class="ab-nav-inner">
+            <a class="ab-brand" href="homepage.html">
+                <svg width="28" height="24" viewBox="0 0 32 28" fill="none" aria-hidden="true">
+                    <line x1="4" y1="10" x2="12" y2="5" stroke="#4cc9f0" stroke-width="0.95" stroke-opacity="0.58" />
+                    <line x1="4" y1="10" x2="12" y2="11" stroke="#4cc9f0" stroke-width="0.95" stroke-opacity="0.58" />
+                    <line x1="4" y1="10" x2="12" y2="17" stroke="#4cc9f0" stroke-width="0.95" stroke-opacity="0.58" />
+                    <line x1="4" y1="10" x2="12" y2="23" stroke="#4cc9f0" stroke-width="0.95" stroke-opacity="0.58" />
+                    <line x1="4" y1="18" x2="12" y2="5" stroke="#4cc9f0" stroke-width="0.95" stroke-opacity="0.58" />
+                    <line x1="4" y1="18" x2="12" y2="11" stroke="#4cc9f0" stroke-width="0.95" stroke-opacity="0.58" />
+                    <line x1="4" y1="18" x2="12" y2="17" stroke="#4cc9f0" stroke-width="0.95" stroke-opacity="0.58" />
+                    <line x1="4" y1="18" x2="12" y2="23" stroke="#4cc9f0" stroke-width="0.95" stroke-opacity="0.58" />
+                    <line x1="12" y1="5" x2="20" y2="5" stroke="#9a9a9a" stroke-width="0.95" stroke-opacity="0.52" />
+                    <line x1="12" y1="5" x2="20" y2="11" stroke="#9a9a9a" stroke-width="0.95" stroke-opacity="0.52" />
+                    <line x1="12" y1="11" x2="20" y2="5" stroke="#9a9a9a" stroke-width="0.95" stroke-opacity="0.52" />
+                    <line x1="12" y1="11" x2="20" y2="11" stroke="#9a9a9a" stroke-width="0.95" stroke-opacity="0.52" />
+                    <line x1="12" y1="11" x2="20" y2="17" stroke="#9a9a9a" stroke-width="0.95" stroke-opacity="0.52" />
+                    <line x1="12" y1="17" x2="20" y2="11" stroke="#9a9a9a" stroke-width="0.95" stroke-opacity="0.52" />
+                    <line x1="12" y1="17" x2="20" y2="17" stroke="#9a9a9a" stroke-width="0.95" stroke-opacity="0.52" />
+                    <line x1="12" y1="17" x2="20" y2="23" stroke="#9a9a9a" stroke-width="0.95" stroke-opacity="0.52" />
+                    <line x1="12" y1="23" x2="20" y2="17" stroke="#9a9a9a" stroke-width="0.95" stroke-opacity="0.52" />
+                    <line x1="12" y1="23" x2="20" y2="23" stroke="#9a9a9a" stroke-width="0.95" stroke-opacity="0.52" />
+                    <line x1="20" y1="5" x2="28" y2="14" stroke="#c45555" stroke-width="1.05" stroke-opacity="0.78" />
+                    <line x1="20" y1="11" x2="28" y2="14" stroke="#c45555" stroke-width="1.05" stroke-opacity="0.78" />
+                    <line x1="20" y1="17" x2="28" y2="14" stroke="#c45555" stroke-width="1.05" stroke-opacity="0.78" />
+                    <line x1="20" y1="23" x2="28" y2="14" stroke="#c45555" stroke-width="1.05" stroke-opacity="0.78" />
+                    <circle cx="4" cy="10" r="1.9" fill="#4cc9f0" />
+                    <circle cx="4" cy="18" r="1.9" fill="#4cc9f0" />
+                    <circle cx="12" cy="5" r="1.75" fill="#7ee4ff" />
+                    <circle cx="12" cy="11" r="1.75" fill="#7ee4ff" />
+                    <circle cx="12" cy="17" r="1.75" fill="#7ee4ff" />
+                    <circle cx="12" cy="23" r="1.75" fill="#7ee4ff" />
+                    <circle cx="20" cy="5" r="1.75" fill="#c8c8c8" />
+                    <circle cx="20" cy="11" r="1.75" fill="#c8c8c8" />
+                    <circle cx="20" cy="17" r="1.75" fill="#c8c8c8" />
+                    <circle cx="20" cy="23" r="1.75" fill="#c8c8c8" />
+                    <circle cx="28" cy="14" r="2.15" fill="#c45555" />
+                </svg>
+                <span>MNIST Digit Classifier</span>
+            </a>
+
+            <div class="ab-nav-right">
+                <div class="ab-nav-links">
+                    <a class="ab-nav-link is-active" href="about.html">About</a>
+                    <a class="ab-nav-link" href="benchmarks.html">Benchmarks</a>
+                    <a class="ab-nav-link" href="https://github.com/vappnik/digit-classifier" target="_blank" rel="noopener noreferrer">GitHub</a>
+                </div>
+                <div class="ab-nav-ctas">
+                    <a class="ab-btn ab-btn-primary" href="single.html">Try Live Sandbox</a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <main class="ab-main">
+        <header class="ab-hero">
+            <h1 class="ab-title">About this project</h1>
+            <p class="ab-lead">
+                I built this site as a college student to actually learn how machine learning works under the hood. I
+                did not make it to be a production handwriting recognizer or a formal scientific tool. I made it as an
+                open sandbox where I could build small neural networks by hand and let anyone poke at them directly in
+                the browser.
+            </p>
+        </header>
+
+        <section class="ab-facts" aria-label="Project overview numbers">
+            <div class="ab-fact">
+                <div class="ab-fact-val cyan" id="abModelCount">12</div>
+                <div class="ab-fact-label">Exported models</div>
+                <div class="ab-fact-sub" id="abModelSplit">4 architectures, 3 tiers each</div>
+            </div>
+            <div class="ab-fact">
+                <div class="ab-fact-val">60,000</div>
+                <div class="ab-fact-label">Training digits</div>
+                <div class="ab-fact-sub">Standard 28×28 MNIST dataset</div>
+            </div>
+            <div class="ab-fact">
+                <div class="ab-fact-val red">0</div>
+                <div class="ab-fact-label">ML frameworks</div>
+                <div class="ab-fact-sub">Pure NumPy training, plain JS inference</div>
+            </div>
+            <div class="ab-fact">
+                <div class="ab-fact-val">100%</div>
+                <div class="ab-fact-label">Local in browser</div>
+                <div class="ab-fact-sub">No backend server or API calls</div>
+            </div>
+        </section>
+
+        <hr class="ab-divider" />
+
+        <section class="ab-section">
+            <div class="ab-section-head">
+                <h2 class="ab-section-title">Why I built it</h2>
+            </div>
+            <div class="ab-prose">
+                <p>
+                    It is pretty easy to get 99% accuracy on MNIST in ten lines of PyTorch or Keras without really
+                    understanding what the network is doing. I wanted to take the slower route, so I wrote four
+                    different neural network architectures from scratch in Python using only <code>NumPy</code>,
+                    checked my gradients by hand, and built this website so I could visualize and test the finished
+                    weights.
+                </p>
+                <p>
+                    Because my goal was learning and clarity instead of chasing leaderboard scores, I kept all of the
+                    models deliberately small and simple. I trained everything on my laptop CPU with compact layer
+                    sizes and readable code instead of heavy data augmentation or huge multi-block networks.
+                </p>
+                <div class="ab-warning" role="note" aria-label="Warning about site scope">
+                    <div class="ab-warning-head">
+                        <svg class="ab-warning-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true">
+                            <path d="M12 3L2 21h20L12 3z" />
+                            <line x1="12" y1="10" x2="12" y2="14.5" />
+                            <line x1="12" y1="17.5" x2="12.01" y2="17.5" />
+                        </svg>
+                        <span class="ab-warning-badge">Warning</span>
+                        <h3 class="ab-warning-title">What this site is not</h3>
+                    </div>
+                    <p>
+                        Please treat this as an educational sandbox rather than a rigorous scientific tool. The
+                        accuracy numbers come from the standard MNIST split, the visualizers simplify dense layers so
+                        they stay readable on a screen, and small models will happily misread unusual handwriting.
+                        Seeing those mistakes up close is half the fun of playing with it.
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <hr class="ab-divider" />
+
+        <section class="ab-section">
+            <div class="ab-section-head">
+                <h2 class="ab-section-title">What happens when you draw</h2>
+            </div>
+            <div class="ab-prose">
+                <p>
+                    Everything here runs locally inside your browser. I do not run a backend server for predictions,
+                    and nothing you draw ever leaves your device. I trained the models offline in Jupyter notebooks,
+                    saved the weights as <code>.npz</code> files, exported them into one static JavaScript file
+                    (<code>models_data.js</code>), and wrote plain JavaScript matrix math to run them right on your
+                    machine.
+                </p>
+                <div class="ab-points">
+                    <div class="ab-point">
+                        <h3 class="ab-point-title">Automatic cropping, scaling, and centering</h3>
+                        <p>
+                            You draw on a large 360×360 canvas, but my models only understand a 28×28 grayscale grid.
+                            Before running a prediction, my code finds the tight bounding box around your strokes,
+                            scales the digit to fit inside a 20×20 box while keeping its proportions, and shifts it by
+                            its center of mass into the middle of a 28×28 frame. I did that to match how the original
+                            MNIST images were prepared, which is why the small preview looks sharper and more centered
+                            than what you sketched.
+                        </p>
+                    </div>
+                    <div class="ab-point">
+                        <h3 class="ab-point-title">How Multi-Digit splits a number</h3>
+                        <p>
+                            For the Multi-Digit page, I did not build a separate sequence detector. Instead, my code
+                            runs a connected-components scan across the wide canvas to find separate islands of ink,
+                            sorts them from left to right, and sends each digit through the exact same 28×28
+                            normalization step. Leave a small gap between digits, because if two digits touch, the
+                            scanner merges them into one shape.
+                        </p>
+                    </div>
+                    <div class="ab-point">
+                        <h3 class="ab-point-title">What "Wrong guess?" actually changes</h3>
+                        <p>
+                            In Single Digit mode, if you click <strong>Wrong guess?</strong> and pick the true digit,
+                            the page runs a quick live gradient step right in your browser so the active model adapts
+                            to your handwriting. Those changes stay only in your local session and
+                            <code>localStorage</code>. They never touch my original exported weights or affect anyone
+                            else. If you push too many corrections on one drawing style, you may also notice the model
+                            slipping on other digits, which is a nice miniature example of catastrophic forgetting.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <hr class="ab-divider" />
+
+        <section class="ab-section">
+            <div class="ab-section-head">
+                <h2 class="ab-section-title">Good to know before testing</h2>
+            </div>
+            <div class="ab-prose">
+                <div class="ab-points">
+                    <div class="ab-point">
+                        <h3 class="ab-point-title">Why mouse drawings are harder than MNIST</h3>
+                        <p>
+                            The MNIST dataset was collected in the 1990s from American Census Bureau employees and high
+                            school students writing on paper with pens. Drawing with a mouse or trackpad creates
+                            smoother, thicker strokes and slightly different proportions. Handwriting habits that are
+                            common outside the US (like a crossed 7, an open 4, or a 1 with a long top hook and flat
+                            base) are much rarer in MNIST, so my models can misread them even when they score above
+                            98% on the test set.
+                        </p>
+                    </div>
+                    <div class="ab-point">
+                        <h3 class="ab-point-title">High confidence does not mean it is a digit</h3>
+                        <p>
+                            Every model I trained ends with a 10-way Softmax layer covering digits 0 through 9. Because
+                            those ten probabilities always add up to 100%, the model has no way to say "this is not a
+                            number." If you draw a letter, a face, or a random scribble, it will still pick whichever
+                            digit vaguely matches the pixels, often with 90%+ confidence.
+                        </p>
+                    </div>
+                    <div class="ab-point">
+                        <h3 class="ab-point-title">I included weak models on purpose</h3>
+                        <p>
+                            For each of the four architectures, I saved three tiers: a barely trained 1-epoch model, a
+                            medium model, and a stronger model. I kept the weak ones on purpose so you can open
+                            <strong>Compare Models</strong> and watch how layer size and training epochs separate wild
+                            guesses from solid predictions on the exact same drawing.
+                        </p>
+                    </div>
+                    <div class="ab-point">
+                        <h3 class="ab-point-title">Where I put the actual math</h3>
+                        <p>
+                            I skipped the equations on this page on purpose. If you want to see how pixels turn into
+                            activations or how backpropagation updates weights in each architecture, check out
+                            <strong>How Training Works</strong>. I built that page to walk through the math step by step
+                            with visuals instead of walls of formulas.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <hr class="ab-divider" />
+
+        <section class="ab-section">
+            <div class="ab-section-head">
+                <h2 class="ab-section-title">Loaded model inventory</h2>
+            </div>
+            <div class="ab-arch-stack" id="abModelInventory"></div>
+        </section>
+    </main>
+    </div>
+    </div>
+
+    <script src="models_data.js"></script>
+    <script>
+        (function populateAboutModels() {
+            const models = Array.isArray(window.MNIST_MODELS) ? window.MNIST_MODELS : [];
+
+            function countModelParams(model) {
+                if (model.type === "vit") {
+                    const pDim = model.W_embed ? model.W_embed.length : 49;
+                    const D = model.stats && model.stats.embed_dim ? model.stats.embed_dim : (model.W_embed && model.W_embed[0] ? model.W_embed[0].length : 32);
+                    const F = model.stats && model.stats.ff_dim ? model.stats.ff_dim : (model.W_ff1 && model.W_ff1[0] ? model.W_ff1[0].length : D * 2);
+                    const N = model.stats && model.stats.num_patches ? model.stats.num_patches : 16;
+                    return (pDim * D + D) + (N * D) + (3 * D * D) + (D * F + F) + (F * D + D) + (10 * D + 10);
+                }
+                if (model.type === "rnn") {
+                    const H = model.stats && model.stats.hidden_size ? model.stats.hidden_size : (model.b_z ? model.b_z.length : 48);
+                    return 3 * (28 * H + H * H + H) + (10 * H + 10);
+                }
+                if (model.type === "cnn") {
+                    const filters = model.stats && model.stats.filters ? model.stats.filters : 0;
+                    const fSize = model.stats && model.stats.filter_size ? model.stats.filter_size : 3;
+                    const fcCols = model.fc_Weights && model.fc_Weights[0] ? model.fc_Weights[0].length : filters * 13 * 13;
+                    return (filters * fSize * fSize) + filters + (10 * fcCols) + 10;
+                }
+                const hidden = model.stats && model.stats.hidden_neurons ? model.stats.hidden_neurons : 0;
+                return (hidden * 784) + hidden + (10 * hidden) + 10;
+            }
+
+            function formatModelDesc(m) {
+                const s = m.stats || {};
+                const ep = s.training_iterations;
+                const epWord = ep === 1 ? "epoch" : "epochs";
+                if (m.type === "vit") return (ep ? ep + " " + epWord + ", " : "") + "embed dim " + (s.embed_dim || "?");
+                if (m.type === "rnn") return (ep ? ep + " " + epWord + ", " : "") + (s.hidden_size || "?") + " GRU units";
+                if (m.type === "cnn") return (ep ? ep + " " + epWord + ", " : "") + (s.filters || "?") + " conv filters";
+                return (ep ? ep + " " + epWord + ", " : "") + (s.hidden_neurons || "?") + " hidden neurons";
+            }
+
+            const groups = [
+                { type: "mlp", name: "Multilayer Perceptron (MLP)", cls: "mlp", file: "MLP_model.ipynb" },
+                { type: "cnn", name: "Convolutional Neural Network (CNN)", cls: "cnn", file: "CNN_model.ipynb" },
+                { type: "vit", name: "Vision Transformer (ViT)", cls: "vit", file: "ViT_model.ipynb" },
+                { type: "rnn", name: "Recurrent Neural Network (GRU)", cls: "rnn", file: "RNN_model.ipynb" }
+            ];
+
+            const countEl = document.getElementById("abModelCount");
+            const splitEl = document.getElementById("abModelSplit");
+            const activeGroups = groups.filter(function (g) {
+                return models.some(function (m) { return m.type === g.type; });
+            });
+            if (countEl && models.length > 0) {
+                countEl.textContent = String(models.length);
+            }
+            if (splitEl && models.length > 0) {
+                splitEl.textContent = activeGroups.length + " architectures, " + Math.round(models.length / Math.max(1, activeGroups.length)) + " tiers each";
+            }
+
+            const container = document.getElementById("abModelInventory");
+            if (!container) return;
+            container.innerHTML = "";
+
+            groups.forEach(function (g) {
+                const list = models.filter(function (m) { return m.type === g.type; });
+                if (list.length === 0) return;
+
+                const groupEl = document.createElement("div");
+                groupEl.className = "ab-arch-group";
+
+                const headEl = document.createElement("div");
+                headEl.className = "ab-arch-head";
+
+                const nameEl = document.createElement("span");
+                nameEl.className = "ab-arch-name " + g.cls;
+                nameEl.textContent = g.name;
+
+                const fileEl = document.createElement("span");
+                fileEl.className = "ab-arch-file";
+                fileEl.textContent = g.file;
+
+                headEl.appendChild(nameEl);
+                headEl.appendChild(fileEl);
+                groupEl.appendChild(headEl);
+
+                const rowsEl = document.createElement("div");
+                rowsEl.className = "ab-model-rows";
+
+                list.forEach(function (m) {
+                    const row = document.createElement("div");
+                    row.className = "ab-model-row";
+
+                    const label = document.createElement("span");
+                    label.className = "ab-model-label";
+                    label.textContent = formatModelDesc(m);
+
+                    const params = document.createElement("span");
+                    params.className = "ab-model-params";
+                    params.textContent = (countModelParams(m) / 1000).toFixed(1) + "k params";
+
+                    const acc = document.createElement("span");
+                    acc.className = "ab-model-acc";
+                    acc.textContent = m.stats && typeof m.stats.training_accuracy === "number"
+                        ? (m.stats.training_accuracy * 100).toFixed(1) + "%"
+                        : "N/A";
+
+                    row.appendChild(label);
+                    row.appendChild(params);
+                    row.appendChild(acc);
+                    rowsEl.appendChild(row);
+                });
+
+                groupEl.appendChild(rowsEl);
+                container.appendChild(groupEl);
+            });
+        })();
+
+        // Keep this page scaled to match my homepage so the navbar and text stay the same size.
+        (function syncAboutViewportScale() {
+            const vp = document.getElementById("abViewport");
+            const shell = document.getElementById("abShell");
+            if (!vp || !shell) return;
+
+            const BASE_WIDTH = 1420;
+            const BASE_HP_HEIGHT = 860;
+            const MIN_DESKTOP_WIDTH = 900;
+
+            function applyScale() {
+                const vw = window.innerWidth;
+                const vh = window.innerHeight;
+
+                if (vw < MIN_DESKTOP_WIDTH) {
+                    document.documentElement.style.removeProperty("--ab-scale");
+                    document.documentElement.style.removeProperty("--ab-width");
+                    shell.style.transform = "";
+                    shell.style.width = "";
+                    vp.style.height = "";
+                    return;
+                }
+
+                let scale = Math.min(1, vw / BASE_WIDTH, vh / BASE_HP_HEIGHT);
+                try {
+                    const saved = JSON.parse(sessionStorage.getItem("hp_viewport_scale") || "null");
+                    if (saved && typeof saved.scale === "number" && saved.scale > 0.3 && saved.scale <= 1 && Math.abs(saved.vw - vw) <= 24 && Math.abs(saved.vh - vh) <= 40) {
+                        scale = saved.scale;
+                    }
+                } catch (_) {}
+
+                if (scale < 1) {
+                    shell.style.width = (vw / scale) + "px";
+                    shell.style.transform = "scale(" + scale + ")";
+                    vp.style.height = Math.ceil(shell.scrollHeight * scale) + "px";
+                } else {
+                    shell.style.width = vw + "px";
+                    shell.style.transform = "none";
+                    vp.style.height = "";
+                }
+            }
+
+            applyScale();
+            window.addEventListener("resize", applyScale);
+            if (document.fonts && document.fonts.ready) {
+                document.fonts.ready.then(applyScale);
+            }
+        })();
+    </script>
+</body>
+</html>
