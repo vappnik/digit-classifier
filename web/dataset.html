@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<!-- dataset.html - Virtualized browser I built to scroll through all 60,000 MNIST training digits. -->
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>60,000 MNIST Training Images</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Electrolize&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="dataset.css" />
+</head>
+<body>
+
+    <header class="ds-header" id="dsHeader">
+        <div class="ds-header-inner">
+            <div class="ds-top-row">
+                <div class="ds-left">
+                    <a href="homepage.html" class="ds-back-btn">Home</a>
+                    <div class="ds-title-wrap">
+                        <h1 class="ds-title">MNIST Training Set</h1>
+                    </div>
+                </div>
+            </div>
+
+            <div class="ds-filter-row" id="dsFilterRow" role="group" aria-label="Filter by digit"></div>
+        </div>
+    </header>
+
+    <main class="ds-stage">
+        <div class="ds-scroll-spacer" id="dsScrollSpacer">
+            <div class="ds-canvas-wrap" id="dsCanvasWrap">
+                <canvas id="dsGridCanvas"></canvas>
+            </div>
+        </div>
+    </main>
+
+    <!-- Zoom modal that opens when I click on any digit tile in the grid. -->
+    <div id="dsZoomModal" class="ds-modal hidden" role="dialog" aria-modal="true" aria-labelledby="dsModalTitle">
+        <div class="ds-modal-card">
+            <div class="ds-modal-head">
+                <div>
+                    <div id="dsModalTitle" class="ds-modal-title">Digit 0</div>
+                    <div id="dsModalSub" class="ds-modal-sub">Training image #1 / 60,000</div>
+                </div>
+                <button id="dsModalClose" class="ds-modal-close" type="button" aria-label="Close preview">×</button>
+            </div>
+            <div class="ds-modal-cv-wrap">
+                <canvas id="dsModalCanvas" width="336" height="336"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <script src="dataset/mnist_labels.js"></script>
+    <script src="dataset.js"></script>
+</body>
+</html>

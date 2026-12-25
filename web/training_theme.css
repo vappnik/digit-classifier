@@ -1,0 +1,894 @@
+/* training_theme.css - Dark theme overrides I wrote so training.html matches my homepage look. */
+
+:root {
+    --bg: #0d0d0d;
+    --panel: rgba(7, 7, 7, 0.78);
+    --canvas-bg: #060606;
+    --border: rgba(255, 255, 255, 0.48);
+    --btn-border: rgba(255, 255, 255, 0.8);
+    --btn: #111111;
+    --btn-hover: #ffffff;
+    --text: #e4e4e4;
+    --muted: #9a9a9a;
+    --accent: #f2f2f2;
+    --cyan: #4cc9f0;
+    --cyan-bright: #7ee4ff;
+    --red: #c45555;
+    --bar-normal: #3a3a3a;
+    --radius: 0px;
+}
+
+body {
+    background-color: #0d0d0d;
+    background-image: none;
+    color: var(--text);
+    font-family: "Electrolize", "Segoe UI", Helvetica, Arial, sans-serif;
+    -webkit-font-smoothing: antialiased;
+}
+
+/* Square monochrome buttons with my left-to-right white hover wipe. */
+.train-home-link,
+.train-continue-hint,
+.prep-btn,
+.prep-btn-primary,
+.bp-step-pill {
+    position: relative;
+    overflow: hidden;
+    z-index: 1;
+    background: #111111;
+    color: #e4e4e4;
+    border: 1px solid rgba(255, 255, 255, 0.8);
+    border-radius: 0;
+    box-shadow: none;
+    font-weight: 600;
+    transition: color 0.18s ease, background-color 0.14s ease;
+}
+
+.train-home-link::before,
+.train-continue-hint::before,
+.prep-btn::before,
+.prep-btn-primary::before,
+.bp-step-pill::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: #ffffff;
+    transform: scaleX(0);
+    transform-origin: left center;
+    transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.train-home-link:hover,
+.train-continue-hint:hover,
+.prep-btn:hover,
+.prep-btn-primary:hover,
+.bp-step-pill:hover {
+    color: #0d0d0d;
+    background: #111111;
+    border-color: rgba(255, 255, 255, 0.8);
+}
+
+.train-home-link:hover::before,
+.train-continue-hint:hover::before,
+.prep-btn:hover::before,
+.prep-btn-primary:hover::before,
+.bp-step-pill:hover::before {
+    transform: scaleX(1);
+}
+
+.train-home-link:active::before,
+.train-continue-hint:active::before,
+.prep-btn:active::before,
+.prep-btn-primary:active::before,
+.bp-step-pill:active::before {
+    background: #cccccc;
+}
+
+.prep-btn.is-active,
+.bp-step-pill.is-active,
+.bp-step-pill.is-active-err,
+.bp-step-pill.is-active-back {
+    background: #e8e8e8;
+    border-color: rgba(255, 255, 255, 0.8);
+    color: #0d0d0d;
+    font-weight: 700;
+}
+
+.prep-btn.is-active::before,
+.bp-step-pill.is-active::before,
+.bp-step-pill.is-active-err::before,
+.bp-step-pill.is-active-back::before {
+    display: none;
+}
+
+.train-continue-hint kbd {
+    background: #1c1c1c;
+    color: inherit;
+    border: 1px solid #444444;
+    border-radius: 0;
+    font-family: "Electrolize", Consolas, "Courier New", monospace;
+}
+
+.train-continue-hint:hover kbd {
+    background: #e4e4e4;
+    border-color: #9a9a9a;
+    color: #0d0d0d;
+}
+
+/* Track switcher */
+.train-track-switcher {
+    background: #0a0a0a;
+    border: 1px solid rgba(255, 255, 255, 0.48);
+    border-radius: 0;
+}
+
+.train-track-btn {
+    position: relative;
+    overflow: hidden;
+    z-index: 1;
+    border-radius: 0;
+    border: 1px solid transparent;
+    color: #9a9a9a;
+    font-weight: 600;
+    transition: color 0.16s ease, background-color 0.14s ease;
+}
+
+.train-track-btn::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: #ffffff;
+    transform: scaleX(0);
+    transform-origin: left center;
+    transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.train-track-btn:hover {
+    color: #0d0d0d;
+    background: transparent;
+}
+
+.train-track-btn:hover::before {
+    transform: scaleX(1);
+}
+
+.train-track-btn.is-active,
+.train-track-btn#trackVitBtn.is-active,
+.train-track-btn#trackRnnBtn.is-active {
+    background: #e8e8e8;
+    border-color: rgba(255, 255, 255, 0.8);
+    color: #0d0d0d;
+    font-weight: 700;
+}
+
+.train-track-btn.is-active::before,
+.train-track-btn#trackVitBtn.is-active::before,
+.train-track-btn#trackRnnBtn.is-active::before {
+    display: none;
+}
+
+button:focus-visible,
+a:focus-visible {
+    outline: 1px solid #ffffff;
+    outline-offset: -1px;
+}
+
+/* Headings and walkthrough body text. */
+.train-greeting,
+.hidden-zoom-title,
+.prep-title,
+.stage4-title,
+.finish-title,
+.net-arch-title {
+    color: #f2f2f2;
+    letter-spacing: -0.02em;
+}
+
+.train-block,
+.stage4-copy p {
+    color: #e4e4e4;
+}
+
+.train-block strong,
+.prep-text strong,
+.stage4-copy strong {
+    color: #ffffff;
+}
+
+.train-point {
+    background: rgba(7, 7, 7, 0.78);
+    border: 1px solid rgba(255, 255, 255, 0.42);
+    border-left: 3px solid var(--cyan);
+    border-radius: 0;
+}
+
+/* Use a monospace font across my numeric readouts and diagram labels. */
+.cf-label-badge strong,
+.cf-meta,
+.csv-caption code,
+.csv-bar,
+.csv-table,
+.prep-num,
+.prep-status,
+.shuffle-tile span,
+.split-bar,
+.split-bucket-head span,
+.xy-pane-head,
+.xy-row,
+.scale-digit-note,
+.scale-grid-label,
+.scale-cell,
+.scale-formula,
+.net-arch-desc,
+.net-arch-digit,
+.hidden-zoom-badge,
+.wb-slider-row,
+.wb-formula,
+.relu-box,
+.sm-row,
+.err-digit-label,
+.err-table-wrap,
+.bp-step-pill,
+.gd-readout,
+.ep-stat,
+.cnn-filter-card-title,
+.cnn-viz-label,
+.cnn-math-op,
+.cnn-mini-cell,
+.cnn-score-readout,
+.cnn-pool-cell,
+.cnn-pool-arrow,
+.cnn-score-badge,
+.cnn-score-metric,
+.vit-meta-chip,
+.vit-meta-arrow,
+.vit-pos-note,
+.vit-attn-readout,
+.rnn-prob-row {
+    font-family: "Electrolize", Consolas, "Courier New", monospace;
+}
+
+/* Dark flat surfaces and square borders for the main walkthrough cards. */
+.prep-card,
+.net-arch-shell,
+.csv-shell,
+.net-skeleton-shell,
+.finish-card {
+    background: rgba(7, 7, 7, 0.78);
+    border: 1px solid rgba(255, 255, 255, 0.48);
+    border-radius: 0;
+    box-shadow: none;
+}
+
+/* Cover flow digit carousel overrides. */
+.coverflow-shell {
+    background: #070707;
+    border: 1px solid rgba(255, 255, 255, 0.48);
+    border-radius: 0;
+    box-shadow: none;
+}
+
+.coverflow-card {
+    background: #000000;
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    border-radius: 0;
+    box-shadow: none;
+}
+
+.coverflow-card.is-center {
+    border-color: rgba(255, 255, 255, 0.85);
+    box-shadow: none;
+}
+
+/* CSV table */
+.csv-caption code {
+    background: #141414;
+    border: 1px solid #333333;
+    border-radius: 0;
+    color: #f2f2f2;
+}
+
+.csv-bar {
+    background: #111111;
+    border-bottom: 1px solid #2a2a2a;
+}
+
+.csv-table th,
+.csv-table td {
+    border-bottom: 1px solid #1e1e1e;
+}
+
+.csv-table thead th {
+    background: #111111;
+    border-bottom: 1px solid #2e2e2e;
+}
+
+.csv-table th.csv-col-img,
+.csv-table td.csv-col-img {
+    border-right: 1px solid #2a2a2a;
+}
+
+.csv-thumb {
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    border-radius: 0;
+}
+
+.csv-table th.csv-col-label {
+    background: #181818;
+    border-right: 1px solid #2a2a2a;
+}
+
+.csv-table td.csv-col-label {
+    background: #121212;
+    border-right: 1px solid #2a2a2a;
+}
+
+.csv-table td.csv-pixel-zero,
+.xy-val-zero {
+    color: #555555;
+}
+
+.csv-table th.csv-col-dots,
+.csv-table td.csv-col-dots {
+    color: #6e6e6e;
+}
+
+.csv-more-row td {
+    background: #0a0a0a;
+}
+
+/* Number badges and inner containers for my data prep widgets. */
+.prep-num {
+    background: #111111;
+    border: 1px solid rgba(255, 255, 255, 0.6);
+    border-radius: 0;
+    color: #f2f2f2;
+}
+
+.prep-viz {
+    background: #080808;
+    border: 1px solid #2a2a2a;
+    border-radius: 0;
+}
+
+/* Shuffle strip tile overrides. */
+.shuffle-tile {
+    background: #050505;
+    border: 1px solid #2e2e2e;
+    border-radius: 0;
+}
+
+/* Train and dev split bar and buckets. */
+.split-bar {
+    border: 1px solid #333333;
+    border-radius: 0;
+}
+
+.split-dev {
+    background: rgba(196, 85, 85, 0.18);
+    color: #e08080;
+    border-right: 2px solid var(--red);
+}
+
+.split-train {
+    background: rgba(76, 201, 240, 0.14);
+    color: var(--cyan-bright);
+}
+
+.split-bucket {
+    background: #0d0d0d;
+    border: 1px solid #2a2a2a;
+    border-radius: 0;
+}
+
+.split-bucket-dev {
+    border-left: 3px solid var(--red);
+}
+
+.split-bucket-train {
+    border-left: 3px solid var(--cyan);
+}
+
+.split-thumb {
+    border: 1px solid #333333;
+    border-radius: 0;
+}
+
+/* X and Y data separation panes. */
+.xy-pane {
+    border: 1px solid #2e2e2e;
+    background: #0d0d0d;
+    border-radius: 0;
+}
+
+.xy-pane-y {
+    border-radius: 0;
+    border-right: 1px solid #2e2e2e;
+}
+
+.xy-pane-x {
+    border-radius: 0;
+}
+
+.xy-stage.is-split .xy-pane-y {
+    border-radius: 0;
+    border-color: var(--cyan);
+    box-shadow: none;
+}
+
+.xy-stage.is-split .xy-pane-x {
+    border-radius: 0;
+    border-left: 1px solid #444444;
+    border-color: #444444;
+}
+
+.xy-pane-head {
+    background: #141414;
+    border-bottom: 1px solid #2a2a2a;
+}
+
+.xy-stage.is-split .xy-pane-y .xy-pane-head {
+    background: rgba(76, 201, 240, 0.12);
+}
+
+.xy-row {
+    border-bottom: 1px solid #1e1e1e;
+}
+
+.xy-mini-cv {
+    border: 1px solid #333333;
+    border-radius: 0;
+}
+
+/* Pixel scaling canvas and grid overrides. */
+.scale-canvas-wrap {
+    border: 1px solid rgba(255, 255, 255, 0.35);
+    border-radius: 0;
+}
+
+.scale-patch-box {
+    box-shadow: none;
+}
+
+.scale-cell {
+    border: 1px solid #2a2a2a;
+    border-radius: 0;
+}
+
+.scale-cell.is-scaled {
+    border-color: rgba(76, 201, 240, 0.65);
+}
+
+/* Network architecture cards and skeleton SVG styling. */
+.net-arch-box {
+    background: #0a0a0a;
+    border: 1px solid #2e2e2e;
+    border-radius: 0;
+}
+
+.net-arch-hidden {
+    border-top: 2px solid var(--red);
+}
+
+.net-arch-cv {
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    border-radius: 0;
+}
+
+.net-arch-dots span {
+    border: 1px solid #444444;
+    background: #111111;
+}
+
+.net-arch-dots span.is-lit {
+    box-shadow: none;
+}
+
+.net-arch-dots span.is-mid {
+    background: rgba(76, 201, 240, 0.35);
+}
+
+.net-arch-digit {
+    background: #111111;
+    border: 1px solid #2e2e2e;
+    border-radius: 0;
+}
+
+.net-arch-digit.is-winner {
+    background: #e8e8e8;
+    border-color: #ffffff;
+    color: #0d0d0d;
+    box-shadow: none;
+}
+
+.net-skeleton-svg {
+    background: #060606;
+    border: 1px solid #2a2a2a;
+    border-radius: 0;
+}
+
+.net-sk-out-group:hover .net-sk-node {
+    fill: rgba(255, 255, 255, 0.22);
+    stroke: #ffffff;
+}
+
+/* Hidden layer zoom takeover overlay. */
+.hidden-zoom-overlay {
+    background: #0a0a0a;
+    border: 1px dashed rgba(255, 255, 255, 0.45);
+    border-radius: 0;
+}
+
+.hidden-zoom-overlay.is-expanded {
+    background-color: #0d0d0d;
+    background-image: none;
+    border-color: transparent;
+}
+
+.hidden-zoom-badge {
+    background: #141414;
+    border: 1px solid rgba(255, 255, 255, 0.6);
+    border-radius: 0;
+}
+
+/* Weights, biases, ReLU, and Softmax visualizer overrides. */
+.wb-svg,
+.relu-svg,
+.bp-svg,
+.gd-svg,
+.ep-svg {
+    background: #060606;
+    border: 1px solid #2a2a2a;
+    border-radius: 0;
+}
+
+.wb-slider-row,
+.wb-formula,
+.relu-box,
+.sm-row,
+.err-row,
+.ep-stat {
+    background: #0d0d0d;
+    border: 1px solid #2a2a2a;
+    border-radius: 0;
+}
+
+.wb-bias-row {
+    border-color: rgba(224, 169, 56, 0.5);
+}
+
+.wb-bias-row input[type="range"] {
+    accent-color: #e0a938;
+}
+
+.wb-slider-val.is-neg,
+.wb-formula strong.is-neg,
+.relu-box-out.is-off strong,
+.err-diff-val.is-drop,
+.gd-readout.is-bad {
+    color: #e07070;
+}
+
+.wb-slider-val.is-bias {
+    color: #e0a938;
+}
+
+.relu-box-out {
+    border-color: rgba(76, 201, 240, 0.55);
+}
+
+.relu-box-out.is-off {
+    border-color: rgba(196, 85, 85, 0.55);
+}
+
+.sm-row.is-winner {
+    border-color: rgba(255, 255, 255, 0.72);
+}
+
+.sm-bar-track,
+.err-bar-track {
+    background: #161616;
+    border: none;
+    border-radius: 0;
+}
+
+.sm-bar-fill,
+.err-bar-fill {
+    background: #3a3a3a;
+    border-radius: 0;
+}
+
+.sm-row.is-winner .sm-bar-fill,
+.err-row.is-true .err-bar-fill {
+    background: #f2f2f2;
+    box-shadow: none;
+}
+
+/* Error table, backprop, gradient descent, and epoch chart styling. */
+.err-digit-cv {
+    border: 1px solid rgba(255, 255, 255, 0.35);
+    border-radius: 0;
+}
+
+.err-grid-head {
+    border-bottom: 1px solid #2a2a2a;
+}
+
+.err-grid-head,
+.err-row {
+    border-radius: 0;
+}
+
+.err-row.is-true {
+    border-color: rgba(255, 255, 255, 0.55);
+    background: #151515;
+}
+
+/* CNN filter, convolution, and pooling visualizers. */
+.cnn-filter-card,
+.cnn-score-card {
+    background: #0d0d0d;
+    border: 1px solid #2e2e2e;
+    border-radius: 0;
+}
+
+.cnn-score-card:first-child {
+    border-color: rgba(196, 85, 85, 0.5);
+}
+
+.cnn-score-card:first-child .cnn-score-badge {
+    color: #e07070;
+}
+
+.cnn-score-card.is-winner {
+    border-color: rgba(255, 255, 255, 0.75);
+    box-shadow: none;
+}
+
+.cnn-pill-thumb {
+    border: 1px solid rgba(255, 255, 255, 0.35);
+    border-radius: 0;
+}
+
+.cnn-large-cv {
+    border: 1px solid rgba(255, 255, 255, 0.32);
+    border-radius: 0;
+}
+
+.cnn-mini-cell {
+    border: 1px solid #333333;
+    border-radius: 0;
+}
+
+.cnn-score-readout {
+    background: #111111;
+    border: 1px solid rgba(255, 255, 255, 0.55);
+    border-radius: 0;
+}
+
+.cnn-pool-cell {
+    background: #111111;
+    border: 1px solid #2e2e2e;
+    border-radius: 0;
+}
+
+.cnn-pool-cell.is-winner {
+    background: #e8e8e8;
+    border-color: #ffffff;
+    color: #0d0d0d;
+    box-shadow: none;
+}
+
+/* Vision Transformer (ViT) patch and attention visualizers I added. */
+.vit-point {
+    border-left-color: #a78bfa;
+    padding: 12px 16px;
+    line-height: 1.75;
+}
+
+.vit-accent-cv {
+    border-color: rgba(167, 139, 250, 0.45);
+    cursor: pointer;
+}
+
+.vit-patch-layout {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 24px;
+    align-items: center;
+    justify-items: center;
+}
+
+.vit-patch-inspector {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    align-items: center;
+}
+
+.vit-patch-detail-row {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    flex-wrap: wrap;
+    justify-content: center;
+}
+
+.vit-zoom-cv {
+    border: 1px solid rgba(167, 139, 250, 0.6);
+    border-radius: 0;
+    background: #050505;
+    image-rendering: pixelated;
+    display: block;
+}
+
+.vit-patch-meta {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+}
+
+.vit-meta-chip {
+    font-size: 11.5px;
+    font-weight: 600;
+    color: #e4e4e4;
+    background: #111111;
+    border: 1px solid #333333;
+    border-radius: 0;
+    padding: 6px 12px;
+}
+
+.vit-meta-chip.is-violet {
+    color: #c4b5fd;
+    border-color: rgba(167, 139, 250, 0.55);
+    background: #14121b;
+}
+
+.vit-meta-arrow {
+    font-size: 11px;
+    color: #9a9a9a;
+}
+
+.vit-pos-note,
+.vit-attn-readout {
+    font-size: 12px;
+    color: #e4e4e4;
+    background: #111111;
+    border: 1px solid rgba(167, 139, 250, 0.45);
+    border-radius: 0;
+    padding: 8px 14px;
+    text-align: center;
+    margin-top: 10px;
+}
+
+.vit-attn-layout {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 16px;
+    align-items: start;
+    justify-items: center;
+}
+
+.vit-scorecard-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+    margin-bottom: 14px;
+}
+
+.cnn-score-card.is-vit-card {
+    border-color: rgba(167, 139, 250, 0.6);
+    box-shadow: none;
+}
+
+.cnn-score-badge.is-violet,
+.cnn-score-metric.is-violet {
+    color: #c4b5fd;
+}
+
+@media (max-width: 760px) {
+    .vit-patch-layout,
+    .vit-attn-layout,
+    .vit-scorecard-grid,
+    .rnn-scorecard-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+/* Recurrent neural network (GRU) scan and probability visualizers. */
+.rnn-point {
+    border-left-color: #e0a938;
+    padding: 12px 16px;
+    line-height: 1.75;
+}
+
+.rnn-accent-cv {
+    border-color: rgba(224, 169, 56, 0.5);
+    cursor: pointer;
+}
+
+.rnn-strip-cv {
+    border: 1px solid rgba(224, 169, 56, 0.6);
+    border-radius: 0;
+    background: #050505;
+    image-rendering: pixelated;
+    display: block;
+    max-width: 100%;
+    height: auto;
+}
+
+.vit-meta-chip.is-amber {
+    color: #f5c969;
+    border-color: rgba(224, 169, 56, 0.55);
+    background: #17140d;
+}
+
+.rnn-note {
+    border-color: rgba(224, 169, 56, 0.45);
+}
+
+.rnn-mind-col {
+    width: 100%;
+}
+
+.rnn-live-probs {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin-top: 4px;
+}
+
+.rnn-prob-row {
+    display: grid;
+    grid-template-columns: 20px 1fr 44px;
+    align-items: center;
+    gap: 8px;
+    font-size: 11px;
+    color: #9a9a9a;
+}
+
+.rnn-prob-row.is-top {
+    color: #ffffff;
+    font-weight: 700;
+}
+
+.rnn-prob-track {
+    height: 10px;
+    background: #161616;
+    border: none;
+    border-radius: 0;
+    overflow: hidden;
+}
+
+.rnn-prob-fill {
+    height: 100%;
+    background: #3a3a3a;
+    border-radius: 0;
+}
+
+.rnn-prob-row.is-top .rnn-prob-fill {
+    background: #f2f2f2;
+    box-shadow: none;
+}
+
+.rnn-scorecard-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 10px;
+    margin-bottom: 14px;
+}
+
+.cnn-score-card.is-rnn-card {
+    border-color: rgba(224, 169, 56, 0.6);
+    box-shadow: none;
+}
+
+.cnn-score-badge.is-amber,
+.cnn-score-metric.is-amber {
+    color: #f5c969;
+}

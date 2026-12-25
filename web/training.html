@@ -1,0 +1,1364 @@
+<!DOCTYPE html>
+<!-- training.html - Interactive guide I wrote to walk through how I trained my MLP, CNN, ViT, and RNN models from scratch. -->
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>How Training Works - MNIST Recognizer</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Electrolize&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css" />
+    <link rel="stylesheet" href="training_theme.css" />
+    <script>document.documentElement.classList.add("page-loading");</script>
+</head>
+<body>
+    <div class="app extended-width">
+
+        <!-- Main progressive stage with tabs for each of my four training tracks. -->
+        <section class="train-stage">
+            <div class="train-topbar">
+                <a href="homepage.html" class="train-home-link">Home</a>
+                <div class="train-track-switcher" role="tablist" aria-label="Training track">
+                    <button id="trackMlpBtn" class="train-track-btn is-active" type="button" role="tab" aria-selected="true">
+                        Multi-Layer Perceptron N.N.
+                    </button>
+                    <button id="trackCnnBtn" class="train-track-btn" type="button" role="tab" aria-selected="false">
+                        Convolutional N.N.
+                    </button>
+                    <button id="trackVitBtn" class="train-track-btn" type="button" role="tab" aria-selected="false">
+                        Vision Transformer (ViT)
+                    </button>
+                    <button id="trackRnnBtn" class="train-track-btn" type="button" role="tab" aria-selected="false">
+                        Recurrent N.N. (GRU)
+                    </button>
+                </div>
+            </div>
+
+            <!-- Centered welcome screen that hides once the user presses Enter. -->
+            <div class="train-intro" id="trainIntro">
+                <h1 class="train-greeting">
+                    Welcome! In this stage, we will walk through how this project works behind the scenes starting from zero.
+                </h1>
+
+                <button id="trainIntroHint" class="train-continue-hint train-intro-hint" type="button">
+                    <span>Press <kbd>Enter</kbd> to continue</span>
+                </button>
+            </div>
+
+            <!-- Data prep section that stays hidden until the intro screen is dismissed. -->
+            <div class="train-content hidden" id="trainContent">
+                <!-- Opening paragraph introducing the 28x28 handwritten digit dataset. -->
+                <p class="train-block hidden">
+                    Before a machine can learn to recognize handwritten numbers, it needs examples, tens of thousands of them.
+                    So let's start by creating or loading a dataset of handwritten digit images ranging from 0 to 9.
+                    The images in this example have a size of 28 x 28 pixels.
+                </p>
+
+                <!-- Draggable carousel showing 50 random digits from my dataset. -->
+                <div class="train-block train-coverflow-block hidden" id="coverflowBlock">
+                    <p class="coverflow-caption">
+                        Here are 50 random images from the dataset. Drag left or right to spin through them:
+                    </p>
+
+                    <div class="coverflow-shell">
+                        <div class="coverflow-viewport" id="coverflowViewport">
+                            <div class="coverflow-track" id="coverflowTrack"></div>
+                        </div>
+
+                        <div class="coverflow-controls">
+                            <div class="coverflow-readout">
+                                <span class="cf-label-badge">Digit: <strong id="cfLabel">-</strong></span>
+                                <span class="cf-meta" id="cfMeta">Image 1 / 50</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Explanation of how I flatten each 28x28 image into a 784-pixel CSV row. -->
+                <p class="train-block hidden">
+                    Computers cannot "see" drawings the way humans do, they only understand numbers.
+                    The next step is to flatten each 28 × 28 image row by row into a single list of 784 numbers,
+                    where each number represents the brightness of one pixel from 0 (pure black) to 255 (pure white).
+                    But we must store the image's label as well, otherwise the computer cannot learn which digit each
+                    image corresponds to. So we will prepend the label to the first column of the
+                    dataset, and save every image as one row in a CSV file.
+                </p>
+
+                <!-- Preview table showing the first 10 flattened rows of train.csv. -->
+                <div class="train-block train-csv-block hidden" id="csvBlock">
+                    <p class="csv-caption">
+                        Here is what those first 10 images look like once flattened into rows of <code>train.csv</code>:
+                    </p>
+
+                    <div class="csv-shell">
+                        <div class="csv-bar">
+                            <span class="csv-filename">train.csv</span>
+                            <span class="csv-dims">1 label + 784 pixels = 785 columns per row</span>
+                        </div>
+
+                        <div class="csv-table-wrap">
+                            <table class="csv-table" id="csvPreviewTable"></table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Interactive card showing why I shuffle the dataset rows before training. -->
+                <div class="train-block prep-step hidden" id="prepShuffleBlock">
+                    <p class="prep-intro">
+                        Before a single neuron learns anything, we run three quick prep steps on this table:
+                    </p>
+
+                    <div class="prep-card">
+                        <div class="prep-head">
+                            <span class="prep-num">01</span>
+                            <div>
+                                <h2 class="prep-title">Shuffle the deck</h2>
+                                <p class="prep-text">
+                                    Imagine studying flashcards where the first 6,000 cards are all <strong>0</strong>s and the next
+                                    6,000 are all <strong>1</strong>s. You would start guessing 0 without even looking. Scrambling all
+                                    60,000 training rows first guarantees every training batch has a fair, unpredictable mix of digits.
+                                </p>
+                            </div>
+                        </div>
+
+                        <div class="prep-viz">
+                            <div class="prep-viz-bar prep-viz-bar-center">
+                                <div class="prep-btn-group">
+                                    <button id="shuffleBtn" class="prep-btn prep-btn-primary" type="button">Shuffle Rows</button>
+                                    <button id="shuffleResetBtn" class="prep-btn" type="button">Reset Sorted</button>
+                                </div>
+                            </div>
+                            <div class="shuffle-strip" id="shuffleStrip"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Visual split showing how I hold out 10,000 test images from the 60,000 training set. -->
+                <div class="train-block prep-step hidden" id="prepSplitBlock">
+                    <div class="prep-card">
+                        <div class="prep-head">
+                            <span class="prep-num">02</span>
+                            <div>
+                                <h2 class="prep-title">Lock away an unseen exam</h2>
+                                <p class="prep-text">
+                                    If the model studies every single image, we have no honest way to tell whether it truly
+                                    understands handwriting or just memorized the dataset. So out of <strong>70,000 MNIST images</strong>,
+                                    we keep <strong>10,000 images</strong> locked on the side to test our models on. This is our
+                                    <strong>Test Set</strong>, while we train only on the <strong>60,000</strong> training images.
+                                </p>
+                            </div>
+                        </div>
+
+                        <div class="prep-viz">
+                            <div class="split-bar">
+                                <div class="split-seg split-dev">
+                                    <span>Test: 10,000 (14.3%)</span>
+                                </div>
+                                <div class="split-seg split-train">
+                                    <span>Training Set: 60,000 images (85.7%)</span>
+                                </div>
+                            </div>
+
+                            <div class="split-buckets">
+                                <div class="split-bucket split-bucket-dev">
+                                    <div class="split-bucket-head">
+                                        <strong>Test Set</strong>
+                                        <span>What the model is graded on.</span>
+                                    </div>
+                                    <div class="split-thumbs" id="devThumbs"></div>
+                                </div>
+
+                                <div class="split-bucket split-bucket-train">
+                                    <div class="split-bucket-head">
+                                        <strong>Training Set</strong>
+                                        <span>What the model trains on.</span>
+                                    </div>
+                                    <div class="split-thumbs" id="trainThumbs"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Interactive toggle showing how I split labels Y away from pixel inputs X. -->
+                <div class="train-block prep-step hidden" id="prepXyBlock">
+                    <div class="prep-card">
+                        <div class="prep-head">
+                            <span class="prep-num">03</span>
+                            <div>
+                                <h2 class="prep-title">Separate the questions from the answers</h2>
+                                <p class="prep-text">
+                                    Right now, each row of our dataset bundles the answer right next to the pixel values. In both sets, we peel
+                                    column 0 into <strong>Y</strong> (the image labels) and keep the 784 pixel columns as
+                                    <strong>X</strong> (the inputs).
+                                </p>
+                            </div>
+                        </div>
+
+                        <div class="prep-viz">
+                            <div class="prep-viz-bar prep-viz-bar-center">
+                                <button id="xyToggleBtn" class="prep-btn prep-btn-primary" type="button">Separate X &amp; Y</button>
+                            </div>
+
+                            <div class="xy-stage" id="xyStage">
+                                <div class="xy-pane xy-pane-y">
+                                    <div class="xy-pane-head">Y (Labels)</div>
+                                    <div class="xy-rows" id="xyRowsY"></div>
+                                </div>
+                                <div class="xy-pane xy-pane-x">
+                                    <div class="xy-pane-head">X (Pixel Inputs, 784 cols)</div>
+                                    <div class="xy-rows" id="xyRowsX"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Continue button for advancing through the data prep blocks. -->
+                <button id="trainContinueHint" class="train-continue-hint" type="button">
+                    <span id="trainContinueText">Press <kbd>Enter</kbd> to continue</span>
+                </button>
+            </div>
+
+            <!-- Transition screen before I introduce the neural network architecture. -->
+            <div class="train-intro hidden" id="trainStage2Intro">
+                <h1 class="train-greeting">
+                    Our data ready to input into the model. Now let's build the base of our neural network.
+                </h1>
+
+                <button id="trainStage2IntroHint" class="train-continue-hint train-intro-hint" type="button">
+                    <span>Press <kbd>Enter</kbd> to continue</span>
+                </button>
+            </div>
+
+            <!-- Section where I build out the basic input, hidden, and output layers. -->
+            <div class="train-content hidden" id="trainStage2Content">
+                <!-- High-level overview diagram of my three-layer network layout. -->
+                <div class="train-block io-intro-block hidden" id="netArchBlock">
+                    <p class="prep-intro">
+                        Now we design our network. But before we can train it, we need to understand
+                        the two ends of the network: the <strong>input layer</strong> and the <strong>output layer</strong>.
+                        The design of the network will look like this:
+                    </p>
+
+                    <div class="net-arch-shell">
+                        <div class="net-arch-flow">
+                            <!-- Input layer box. -->
+                            <div class="net-arch-box net-arch-in">
+                                <div class="net-arch-title">Input Layer</div>
+                                <div class="net-arch-input-viz">
+                                    <canvas id="archInputCanvas" class="net-arch-cv" width="28" height="28"></canvas>
+                                </div>
+                            </div>
+
+                            <!-- Hidden layer box. -->
+                            <div class="net-arch-box net-arch-hidden">
+                                <div class="net-arch-title">Hidden Layer</div>
+                                <svg class="net-arch-svg" viewBox="0 0 150 90" aria-hidden="true">
+                                    <g stroke="#38d9c8" stroke-opacity="0.32" stroke-width="1.2">
+                                        <line x1="28" y1="18" x2="75" y2="14" />
+                                        <line x1="28" y1="18" x2="75" y2="35" />
+                                        <line x1="28" y1="18" x2="75" y2="56" />
+                                        <line x1="28" y1="45" x2="75" y2="14" />
+                                        <line x1="28" y1="45" x2="75" y2="35" />
+                                        <line x1="28" y1="45" x2="75" y2="56" />
+                                        <line x1="28" y1="45" x2="75" y2="76" />
+                                        <line x1="28" y1="72" x2="75" y2="35" />
+                                        <line x1="28" y1="72" x2="75" y2="56" />
+                                        <line x1="28" y1="72" x2="75" y2="76" />
+                                        <line x1="75" y1="14" x2="122" y2="24" />
+                                        <line x1="75" y1="14" x2="122" y2="66" />
+                                        <line x1="75" y1="35" x2="122" y2="24" />
+                                        <line x1="75" y1="35" x2="122" y2="45" />
+                                        <line x1="75" y1="56" x2="122" y2="45" />
+                                        <line x1="75" y1="56" x2="122" y2="66" />
+                                        <line x1="75" y1="76" x2="122" y2="45" />
+                                        <line x1="75" y1="76" x2="122" y2="66" />
+                                    </g>
+                                    <g fill="#111a24" stroke="#334559" stroke-width="1.5">
+                                        <circle cx="28" cy="18" r="6" />
+                                        <circle cx="28" cy="45" r="6" fill="#38d9c8" stroke="#5eead4" />
+                                        <circle cx="28" cy="72" r="6" />
+                                        <circle cx="75" cy="14" r="6" fill="#38d9c8" stroke="#5eead4" />
+                                        <circle cx="75" cy="35" r="6" />
+                                        <circle cx="75" cy="56" r="6" fill="#38d9c8" stroke="#5eead4" />
+                                        <circle cx="75" cy="76" r="6" />
+                                        <circle cx="122" cy="24" r="6" />
+                                        <circle cx="122" cy="45" r="6" fill="#38d9c8" stroke="#5eead4" />
+                                        <circle cx="122" cy="66" r="6" />
+                                    </g>
+                                </svg>
+                            </div>
+
+                            <!-- Output layer box. -->
+                            <div class="net-arch-box net-arch-out">
+                                <div class="net-arch-title">Output Layer</div>
+                                <div class="net-arch-output-grid" id="archOutputGrid"></div>
+                                <div class="net-arch-desc">10 digits (0 - 9)<br />Final prediction</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Text explaining why my input layer has 784 neurons and my output layer has 10. -->
+                <div class="train-block io-text-block hidden">
+                    <p>
+                        So the network takes the image as an input, and the output we are hoping for is a number 0 to 9.
+                    </p>
+                    <p>
+                        By understanding this, we already know 2 of the essential layers of our network. Since the input
+                        will be the pixels of the image, layer <strong>X</strong> (the input layer) will have
+                        <strong>28 × 28 = 784 neurons</strong>. Following this logic, layer <strong>Y</strong>
+                        (the output layer) will have <strong>10 neurons</strong> (numbers 0 to 9).
+                    </p>
+                </div>
+
+                <!-- Network skeleton SVG keeping the middle hidden layer covered for now. -->
+                <div class="train-block io-viz-block hidden" id="netSkeletonBlock">
+                    <div class="net-skeleton-shell">
+                        <svg id="netSkeletonSvg" class="net-skeleton-svg" viewBox="0 0 860 390" role="img" aria-label="Neural network with 784 input neurons, a hidden middle section, and 10 output neurons for digits 0 to 9"></svg>
+                    </div>
+                </div>
+
+                <!-- Continue button for the network overview section. -->
+                <button id="trainStage2ContinueHint" class="train-continue-hint" type="button">
+                    <span id="trainStage2ContinueText">Press <kbd>Enter</kbd> to continue</span>
+                </button>
+            </div>
+
+            <!-- Zoom transition overlay that opens into my hidden layer section. -->
+            <div class="hidden-zoom-overlay hidden" id="hiddenZoomOverlay">
+                <div class="hidden-zoom-inner">
+                    <div class="hidden-zoom-badge">?</div>
+                    <h1 class="hidden-zoom-title">Hidden Layer</h1>
+                    <p class="hidden-zoom-sub">
+                        Stepping inside the middle of the network to see how raw pixels turn into recognizable digits.
+                    </p>
+                    <button id="hiddenZoomHint" class="train-continue-hint train-intro-hint" type="button">
+                        <span>Press <kbd>Enter</kbd> to reveal what's inside</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Section explaining what happens inside my 128-neuron hidden layer. -->
+            <div class="train-content hidden" id="trainStage3Content">
+                <!-- Intro text covering why I put 128 hidden neurons in the middle. -->
+                <div class="train-block io-text-block hidden" id="hiddenIntroBlock">
+                    <p class="prep-intro">
+                        Inside the <strong>Hidden Layer</strong>
+                    </p>
+                    <p>
+                        Raw pixels on their own are just individual brightness values, which makes it difficult to jump
+                        straight from an image to a prediction. To bridge that gap, we place a
+                        <strong>Hidden Layer of 128 neurons</strong> between the input and output layers.
+                    </p>
+                    <p>
+                        Each hidden neuron combines signals from all 784 input pixels to detect useful patterns in the
+                        data, then passes what it learns forward so the output layer can make the final decision.
+                    </p>
+                </div>
+
+                <!-- Full network diagram once the 128 hidden neurons are revealed. -->
+                <div class="train-block io-viz-block hidden" id="netUnveiledBlock">
+                    <div class="net-skeleton-shell">
+                        <svg id="netUnveiledSvg" class="net-skeleton-svg" viewBox="0 0 860 390" role="img" aria-label="Full neural network with 784 input neurons, 128 hidden neurons, and 10 output neurons"></svg>
+                    </div>
+                </div>
+
+                <!-- Note explaining why I chose 128 hidden neurons as a hyperparameter. -->
+                <div class="train-block io-text-block hidden" id="hiddenWhy128Block">
+                    <p class="prep-intro">
+                        Why 128 neurons?
+                    </p>
+                    <p>
+                        Unlike the input size (<strong>784</strong>) and output size (<strong>10</strong>), there is no
+                        fixed formula for how many neurons belong in a hidden layer. It is a <strong>hyperparameter</strong>:
+                        a design choice picked by balancing learning capacity, training speed, and generalization.
+                    </p>
+                    <p>
+                        Too few neurons leaves the network without enough capacity to capture the variety of patterns in
+                        the data, causing it to underfit. Too many neurons adds far more parameters, slowing down training
+                        and raising the risk that the model memorizes the training data instead of generalizing to new inputs.
+                        Any nearby number would behave very similarly, and engineers commonly pick powers of 2 (such as 64,
+                        128, or 256) by convention because computer hardware and memory are organized in binary.
+                    </p>
+                </div>
+
+                <!-- Interactive single-neuron demo with sliders for weights and bias. -->
+                <div class="train-block prep-step hidden" id="weightsBiasesBlock">
+                    <div class="prep-card">
+                        <div class="prep-head">
+                            <span class="prep-num">W, b</span>
+                            <div>
+                                <h2 class="prep-title">Weights and Biases: How Neurons Compute</h2>
+                                <p class="prep-text">
+                                    Every connection wire between two layers carries a <strong>weight (w)</strong>: a number
+                                    that controls how strongly that input pushes the neuron up (positive) or pulls it down
+                                    (negative). Each neuron also adds a single <strong>bias (b)</strong>, a baseline nudge
+                                    that shifts how easily the neuron activates. Before training starts, all weights and
+                                    biases begin as small random numbers.
+                                </p>
+                            </div>
+                        </div>
+
+                        <div class="prep-viz">
+                            <div class="prep-viz-bar prep-viz-bar-center">
+                                <div class="prep-btn-group">
+                                    <button id="wbRandomBtn" class="prep-btn prep-btn-primary" type="button">Randomize (Untrained)</button>
+                                    <button id="wbResetBtn" class="prep-btn" type="button">Reset</button>
+                                </div>
+                            </div>
+
+                            <div class="wb-stage">
+                                <svg id="wbSvg" class="wb-svg" viewBox="0 0 640 240" role="img" aria-label="Interactive single neuron showing three weighted inputs, a bias, and the summed output"></svg>
+
+                                <div class="wb-controls">
+                                    <div class="wb-slider-row">
+                                        <label for="wbW1">Weight w₁</label>
+                                        <input id="wbW1" type="range" min="-2" max="2" step="0.1" value="1.2" />
+                                        <span class="wb-slider-val" id="wbW1Val">+1.2</span>
+                                    </div>
+                                    <div class="wb-slider-row">
+                                        <label for="wbW2">Weight w₂</label>
+                                        <input id="wbW2" type="range" min="-2" max="2" step="0.1" value="-0.8" />
+                                        <span class="wb-slider-val" id="wbW2Val">-0.8</span>
+                                    </div>
+                                    <div class="wb-slider-row">
+                                        <label for="wbW3">Weight w₃</label>
+                                        <input id="wbW3" type="range" min="-2" max="2" step="0.1" value="0.5" />
+                                        <span class="wb-slider-val" id="wbW3Val">+0.5</span>
+                                    </div>
+                                    <div class="wb-slider-row wb-bias-row">
+                                        <label for="wbBias">Bias b</label>
+                                        <input id="wbBias" type="range" min="-2" max="2" step="0.1" value="-0.2" />
+                                        <span class="wb-slider-val" id="wbBiasVal">-0.2</span>
+                                    </div>
+                                </div>
+
+                                <div class="wb-formula" id="wbFormula"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Interactive ReLU graph showing how negative scores get clipped to zero. -->
+                <div class="train-block prep-step hidden" id="reluBlock">
+                    <div class="prep-card">
+                        <div class="prep-head">
+                            <span class="prep-num">f(z)</span>
+                            <div>
+                                <h2 class="prep-title">Step 1 after the sum: Turning neurons on or off</h2>
+                                <p class="prep-text">
+                                    Look at the score <strong>z</strong> from the neuron above: it can be negative or positive.
+                                    If a network only ever multiplies and adds numbers, even many layers stacked together still
+                                    act like one flat straight line, which cannot bend around shapes.
+                                </p>
+                                <p class="prep-text prep-text-gap">
+                                    So after every hidden neuron computes its score, we pass it through a small function we build
+                                    behind the scenes: if the number is <strong>negative, turn it into 0</strong>; if it is
+                                    <strong>positive, leave it alone</strong>. That simple on/off switch lets the network combine
+                                    neurons into complex patterns.
+                                </p>
+                            </div>
+                        </div>
+
+                        <div class="prep-viz">
+                            <div class="relu-layout">
+                                <svg id="reluSvg" class="relu-svg" viewBox="0 0 360 190" role="img" aria-label="Interactive graph showing negative inputs flattened to 0 and positive inputs kept as-is"></svg>
+
+                                <div class="relu-controls">
+                                    <div class="relu-readout">
+                                        <div class="relu-box">
+                                            <span>Input score z</span>
+                                            <strong id="reluInVal">+1.5</strong>
+                                        </div>
+                                        <div class="relu-box relu-box-out">
+                                            <span>Output</span>
+                                            <strong id="reluOutVal">1.5</strong>
+                                        </div>
+                                    </div>
+
+                                    <div class="wb-slider-row relu-slider-row">
+                                        <label for="reluSlider">Score z</label>
+                                        <input id="reluSlider" type="range" min="-3" max="3" step="0.1" value="1.5" />
+                                        <span class="wb-slider-val" id="reluSliderVal">+1.5</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Softmax demo turning raw output scores into 0-100% probabilities. -->
+                <div class="train-block prep-step hidden" id="softmaxBlock">
+                    <div class="prep-card">
+                        <div class="prep-head">
+                            <span class="prep-num">%</span>
+                            <div>
+                                <h2 class="prep-title">Step 2 at the exit: Turning raw scores into percentages</h2>
+                                <p class="prep-text">
+                                    After the hidden layer, those values pass through one more set of weights and biases to
+                                    produce <strong>10 raw scores</strong>, one for each digit (0 to 9). Raw scores can be
+                                    negative or arbitrarily large, which makes them hard to read as confidence.
+                                </p>
+                                <p class="prep-text prep-text-gap">
+                                    At the very end, we build a second function that converts all 10 raw scores into clean
+                                    <strong>probabilities between 0% and 100%</strong> that always add up to
+                                    <strong>100%</strong>. Stronger scores get boosted, weaker ones shrink toward zero,
+                                    and the highest percentage becomes the model's final guess.
+                                </p>
+                            </div>
+                        </div>
+
+                        <div class="prep-viz">
+                            <div class="sm-rows" id="smRows"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Continue button for the hidden layer section. -->
+                <button id="trainStage3ContinueHint" class="train-continue-hint" type="button">
+                    <span id="trainStage3ContinueText">Press <kbd>Enter</kbd> to continue</span>
+                </button>
+            </div>
+
+            <!-- Transition screen leading into my training loop explanation. -->
+            <div class="train-intro hidden" id="trainStage4Intro">
+                <h1 class="train-greeting">
+                    Our network is built, but right now its weights and biases are just random numbers. Now it's time to train the model.
+                </h1>
+
+                <button id="trainStage4IntroHint" class="train-continue-hint train-intro-hint" type="button">
+                    <span>Press <kbd>Enter</kbd> to continue</span>
+                </button>
+            </div>
+
+            <!-- Training loop section covering forward pass, error, backprop, gradient descent, and epochs. -->
+            <div class="train-content hidden" id="trainStage4Content">
+                <!-- Interactive error table comparing an untrained guess against the true digit label. -->
+                <div class="train-block prep-step hidden" id="trainErrorBlock">
+                    <p class="prep-intro">
+                        Training is a simple loop repeated thousands of times: <strong>guess</strong>, <strong>check the mistake</strong>,
+                        and <strong>adjust the weights</strong>.
+                    </p>
+
+                    <div class="stage4-copy">
+                        <h2 class="stage4-title">1. Make a guess and measure the error</h2>
+                        <p>
+                            First, we send a digit forward through the network to get 10 predicted percentages. Because
+                            the weights start random, the first guess is basically a wild roll of the dice (around 10%
+                            accuracy). To see how wrong it was, we subtract the <strong>true answer</strong> (100% on the
+                            real digit, 0% on the rest) from the model's guess.
+                        </p>
+                    </div>
+
+                    <div class="prep-viz">
+                        <div class="prep-viz-bar prep-viz-bar-center">
+                            <div class="prep-btn-group">
+                                <button id="errRollBtn" class="prep-btn prep-btn-primary" type="button">New Random Guess</button>
+                                <button id="errDigitBtn" class="prep-btn" type="button">Try Another Digit</button>
+                            </div>
+                        </div>
+
+                        <div class="err-layout">
+                            <div class="err-digit-col">
+                                <canvas id="errDigitCanvas" class="err-digit-cv" width="28" height="28"></canvas>
+                                <span class="err-digit-label" id="errTrueLabel">True digit: 5</span>
+                            </div>
+
+                            <div class="err-table-wrap">
+                                <div class="err-grid-head">
+                                    <span>Digit</span>
+                                    <span>Model Guess</span>
+                                    <span>True Answer</span>
+                                    <span>Error</span>
+                                </div>
+                                <div class="err-rows" id="errRows"></div>
+                            </div>
+                        </div>
+
+                        <p class="err-note" id="errNote">
+                            Negative error on the real digit tells the network to boost it; positive error on wrong digits tells it to push them down.
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Animated backpropagation diagram showing error signals flowing backward. -->
+                <div class="train-block prep-step hidden" id="trainBackpropBlock">
+                    <div class="stage4-copy">
+                        <h2 class="stage4-title">2. Work backward to find who caused the mistake (Backpropagation)</h2>
+                        <p>
+                            Knowing the error at the output is only half the job: over 100,000 weights and biases helped
+                            create that guess. So we send the error signal <strong>backward</strong> from the output layer,
+                            through the hidden layer, all the way back to the inputs. Every wire gets a score showing how
+                            much it contributed to the mistake and which way to adjust it.
+                        </p>
+                    </div>
+
+                    <div class="prep-viz">
+                        <div class="prep-viz-bar prep-viz-bar-center">
+                            <button id="bpRunBtn" class="prep-btn prep-btn-primary" type="button">Run 1 Training Pass</button>
+                        </div>
+
+                        <svg id="bpSvg" class="bp-svg" viewBox="0 0 760 250" role="img" aria-label="Animated diagram showing cyan light pulses flowing forward to make a guess and red error pulses traveling backward to update weights"></svg>
+
+                        <div class="bp-steps">
+                            <button class="bp-step-pill" type="button" data-phase="1">1. Forward Guess</button>
+                            <button class="bp-step-pill" type="button" data-phase="2">2. Measure Error</button>
+                            <button class="bp-step-pill" type="button" data-phase="3">3. Send Error Back</button>
+                            <button class="bp-step-pill" type="button" data-phase="4">4. Nudge Weights</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Interactive gradient descent curve for testing different learning rates. -->
+                <div class="train-block prep-step hidden" id="trainGdBlock">
+                    <div class="stage4-copy">
+                        <h2 class="stage4-title">3. Nudge the weights downhill (Gradient Descent)</h2>
+                        <p>
+                            Picture the model's error like a valley: our goal is to reach the lowest point. Once
+                            backpropagation tells us which way slopes downhill, we nudge every weight slightly in that
+                            direction. The size of each nudge is called the <strong>learning rate</strong> (we use
+                            <strong>0.1</strong>): too tiny and learning crawls, too huge and it overshoots the bottom.
+                        </p>
+                    </div>
+
+                    <div class="prep-viz">
+                        <div class="prep-viz-bar prep-viz-bar-center">
+                            <div class="prep-btn-group" id="gdLrBtns">
+                                <button class="prep-btn" type="button" data-lr="0.03">Too small (0.01)</button>
+                                <button class="prep-btn prep-btn-primary is-active" type="button" data-lr="0.22">Just right (0.1)</button>
+                                <button class="prep-btn" type="button" data-lr="1.08">Too big (1.05)</button>
+                            </div>
+                        </div>
+
+                        <svg id="gdSvg" class="gd-svg" viewBox="0 0 640 210" role="img" aria-label="Interactive error valley showing how learning rate controls stepping down to minimum error"></svg>
+
+                        <div class="gd-actions">
+                            <button id="gdStepBtn" class="prep-btn prep-btn-primary" type="button">Take Step</button>
+                            <button id="gdResetBtn" class="prep-btn" type="button">Reset Ball</button>
+                            <span class="gd-readout" id="gdReadout">Error: high</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Mini-batch and 30-epoch accuracy curve simulator. -->
+                <div class="train-block prep-step hidden" id="trainEpochsBlock">
+                    <div class="stage4-copy">
+                        <h2 class="stage4-title">4. Repeat in mini-batches across 30 epochs</h2>
+                        <p>
+                            One nudge barely changes anything. Instead of reading all 60,000 images before making a single
+                            update (slow), we split the shuffled training set into small groups of <strong>64 images</strong>
+                            (called <strong>mini-batches</strong>). Each pass through all 60,000 images is one
+                            <strong>epoch</strong> (~938 updates). Repeating this for <strong>30 epochs</strong> climbs
+                            from random guessing to <strong>97.1% accuracy</strong> on the locked 10,000-image test set.
+                        </p>
+                    </div>
+
+                    <div class="prep-viz">
+                        <div class="prep-viz-bar prep-viz-bar-center">
+                            <div class="prep-btn-group">
+                                <button id="epPlayBtn" class="prep-btn prep-btn-primary" type="button">Start 30-Epoch Training</button>
+                                <button id="epResetBtn" class="prep-btn" type="button">Reset</button>
+                            </div>
+                        </div>
+
+                        <div class="ep-stats">
+                            <div class="ep-stat">
+                                <span>Epoch</span>
+                                <strong id="epEpochVal">0 / 30</strong>
+                            </div>
+                            <div class="ep-stat">
+                                <span>Weight updates</span>
+                                <strong id="epUpdatesVal">0</strong>
+                            </div>
+                            <div class="ep-stat">
+                                <span>Unseen Dev accuracy</span>
+                                <strong id="epAccVal">10.0%</strong>
+                            </div>
+                        </div>
+
+                        <svg id="epSvg" class="ep-svg" viewBox="0 0 700 220" role="img" aria-label="Accuracy curve climbing from 10 percent at epoch 0 to 97.1 percent at epoch 30"></svg>
+                    </div>
+                </div>
+
+                <!-- Wrap-up card at the end of my MLP track with links to keep exploring. -->
+                <div class="train-block train-finish-block hidden" id="trainFinishBlock">
+                    <div class="finish-card">
+                        <h2 class="finish-title">And that's how it learns from zero!</h2>
+                        <p class="finish-text">
+                            Once those 30 epochs finish, the learned weights and biases are saved to a file and loaded right
+                            here in your browser. Jump into Single Digit or Compare Models to draw your own numbers and watch
+                            all four architectures react live.
+                        </p>
+                        <div class="finish-actions">
+                            <a href="homepage.html" class="prep-btn prep-btn-primary finish-link">Back to Home</a>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Continue button for the training loop section. -->
+                <button id="trainStage4ContinueHint" class="train-continue-hint" type="button">
+                    <span id="trainStage4ContinueText">Press <kbd>Enter</kbd> to continue</span>
+                </button>
+            </div>
+
+            <!-- Convolutional neural network track showing how I built my CNN from scratch. -->
+
+            <!-- Centered intro screen for my CNN track. -->
+            <div class="train-intro hidden" id="trainCnnIntro">
+                <h1 class="train-greeting">
+                    Our basic network works, but flattening every image threw away 2D shapes. Now let's build a Convolutional Neural Network (CNN) and see how it learns to spot real edges.
+                </h1>
+
+                <button id="trainCnnIntroHint" class="train-continue-hint train-intro-hint" type="button">
+                    <span>Press <kbd>Enter</kbd> to continue</span>
+                </button>
+            </div>
+
+            <!-- Main content blocks for my CNN walkthrough. -->
+            <div class="train-content hidden" id="trainCnnContent">
+                <!-- Opening comparison explaining why flattening images limited my MLP. -->
+                <div class="train-block prep-step hidden" id="cnnFlawBlock">
+                    <p>
+                        The nice thing is, if you just went through Part 1, you already know most of how a CNN works.
+                        We still use the exact same MNIST images, the same train/dev split, and the same idea of guessing,
+                        checking the error, and nudging weights.
+                    </p>
+                    <p>
+                        So what was holding our first network back? Remember how we flattened every 28 x 28 image into one
+                        long row of 784 numbers? The second we did that, the network forgot which pixels were sitting next
+                        to each other. Instead of actually seeing shapes like curves or lines, it mostly just memorized
+                        exact pixel spots. If someone draws a digit slightly to the left or slightly tilted, those pixels
+                        land in different slots and the old network can get confused.
+                    </p>
+                </div>
+
+                <!-- Simple visual showcase of hand-crafted 3x3 edge filters. -->
+                <div class="train-block prep-step hidden" id="cnnFiltersBlock">
+                    <p>
+                        So how do we let the network actually see shapes? Instead of flattening the image right away, we keep
+                        it as a real <strong>28 x 28</strong> square and give it tiny <strong>3 x 3 windows</strong> called
+                        <strong>filters</strong>.
+                    </p>
+                    <p>
+                        Each filter is just a 3 x 3 grid of 9 numbers. White squares (<strong>+1</strong>) want to see bright
+                        ink, black squares (<strong>-1</strong>) want to see empty dark background, and gray squares
+                        (<strong>0</strong>) ignore that pixel. Here are four simple filters and what each one hunts for:
+                    </p>
+
+                    <div class="prep-viz">
+                        <div id="cnnStaticFiltersGrid" class="cnn-static-filters-grid"></div>
+                    </div>
+                </div>
+
+                <!-- Interactive sliding window demo running my real learned 3x3 CNN filters. -->
+                <div class="train-block prep-step hidden" id="cnnConvBlock">
+                    <p>
+                        In our actual CNN, we don't hand-pick those numbers. We start <strong>8 different 3 x 3 filters</strong>
+                        as tiny random values and let training turn them into edge detectors on its own. Each filter slides across
+                        the image <strong>1 pixel at a time</strong>, multiplying its 9 weights by the 9 pixels underneath, adding
+                        its bias, and running ReLU so negative matches become 0.
+                    </p>
+                    <p>
+                        On a 28 x 28 image, a 3 x 3 window fits in <strong>26 x 26</strong> positions (28 - 3 + 1), which
+                        builds the next layer. Pick any of our CNN's <strong>8 real learned filters</strong> below to watch a
+                        slowed-down scan of it sliding across the starting image on the left and painting <strong>what the
+                        computer sees</strong> on the right:
+                    </p>
+
+                    <div class="prep-viz">
+                        <div class="prep-viz-bar prep-viz-bar-center">
+                            <div class="prep-btn-group cnn-filter-pills" id="cnnFilterPills">
+                                <button class="prep-btn prep-btn-primary" type="button" data-filter="0">F0</button>
+                                <button class="prep-btn" type="button" data-filter="1">F1</button>
+                                <button class="prep-btn" type="button" data-filter="2">F2</button>
+                                <button class="prep-btn" type="button" data-filter="3">F3</button>
+                                <button class="prep-btn" type="button" data-filter="4">F4</button>
+                                <button class="prep-btn" type="button" data-filter="5">F5</button>
+                                <button class="prep-btn" type="button" data-filter="6">F6</button>
+                                <button class="prep-btn" type="button" data-filter="7">F7</button>
+                            </div>
+                            <div class="prep-btn-group">
+                                <button id="cnnSlidePlayBtn" class="prep-btn prep-btn-primary" type="button">Slide</button>
+                                <button id="cnnSlideResetBtn" class="prep-btn" type="button">Full Map</button>
+                            </div>
+                        </div>
+
+                        <div class="cnn-conv-layout">
+                            <div class="cnn-conv-col">
+                                <span class="cnn-viz-label">Starting Image (28x28)</span>
+                                <canvas id="cnnConvInputCv" class="cnn-large-cv" width="224" height="224"></canvas>
+                            </div>
+
+                            <div class="cnn-conv-math">
+                                <span class="cnn-viz-label">3x3 Patch x Filter</span>
+                                <div class="cnn-kernel-pair">
+                                    <div id="cnnPatchGrid" class="cnn-mini-grid"></div>
+                                    <span class="cnn-math-op">x</span>
+                                    <div id="cnnKernelGrid" class="cnn-mini-grid"></div>
+                                </div>
+                                <div class="cnn-score-readout" id="cnnScoreReadout">ReLU = 0.00</div>
+                            </div>
+
+                            <div class="cnn-conv-col">
+                                <span class="cnn-viz-label">What the Computer Sees (26x26)</span>
+                                <canvas id="cnnConvOutCv" class="cnn-large-cv" width="208" height="208"></canvas>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Interactive 2x2 max pooling visualizer shrinking the 26x26 map to 13x13. -->
+                <div class="train-block prep-step hidden" id="cnnPoolBlock">
+                    <p>
+                        After all 8 filters finish scanning the image, we end up with <strong>8 separate 26 x 26 maps</strong>,
+                        each highlighting a slightly different kind of edge or curve.
+                    </p>
+                    <p>
+                        Next, we shrink each map using <strong>2 x 2 Max Pooling</strong>. We chop each 26 x 26 map into
+                        non-overlapping 2 x 2 squares and keep <strong>only the single largest number</strong> from each square.
+                        That shrinks every map in half down to <strong>13 x 13</strong> (4 times fewer numbers to deal with),
+                        and makes the network way more forgiving to tiny shifts, because moving an edge by 1 pixel inside a
+                        2 x 2 box still gives the exact same max. Hover or click any spot below to see which pixel wins:
+                    </p>
+
+                    <div class="prep-viz">
+                        <div class="cnn-pool-layout">
+                            <div class="cnn-conv-col">
+                                <span class="cnn-viz-label">26x26 Map</span>
+                                <canvas id="cnnPoolInCv" class="cnn-large-cv" width="208" height="208"></canvas>
+                            </div>
+
+                            <div class="cnn-pool-mid">
+                                <span class="cnn-viz-label">2x2 Block</span>
+                                <div id="cnnPool2x2Grid" class="cnn-pool-grid"></div>
+                                <div class="cnn-pool-arrow">max = <strong id="cnnPoolWinVal">0.00</strong></div>
+                            </div>
+
+                            <div class="cnn-conv-col">
+                                <span class="cnn-viz-label">13x13 Pooled</span>
+                                <canvas id="cnnPoolOutCv" class="cnn-large-cv" width="208" height="208"></canvas>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Interactive diagram explaining how backprop routes error through max pooling and shared filters. -->
+                <div class="train-block prep-step hidden" id="cnnBackpropBlock">
+                    <p>
+                        Once we have those 8 shrunk 13 x 13 maps, we finally flatten them into <strong>8 x 13 x 13 = 1,352
+                        numbers</strong> and connect them straight to our 10 digit outputs (0 to 9), just like we did in Part 1.
+                    </p>
+                    <p>
+                        When it's time to learn from mistakes during backpropagation, almost everything works the exact same
+                        way, except for two simple CNN rules. Click the two steps below to see how error travels back into our
+                        3 x 3 filters:
+                    </p>
+
+                    <div class="prep-viz">
+                        <div class="prep-viz-bar prep-viz-bar-center">
+                            <div class="prep-btn-group">
+                                <button id="cnnBpModePool" class="prep-btn prep-btn-primary" type="button">1. Max Pool Backward</button>
+                                <button id="cnnBpModeConv" class="prep-btn" type="button">2. Shared Filter Backward</button>
+                            </div>
+                        </div>
+
+                        <svg id="cnnBpSvg" class="bp-svg" viewBox="0 0 760 200" role="img" aria-label="CNN backpropagation through Max Pooling and shared 3x3 Conv filters"></svg>
+                        <p class="cnn-bp-caption" id="cnnBpCaption"></p>
+                    </div>
+                </div>
+
+                <!-- Scorecard and accuracy curve comparing my MLP and CNN models. -->
+                <div class="train-block prep-step hidden" id="cnnResultBlock">
+                    <p>
+                        And here is the crazy part. Because the exact same 8 tiny 3 x 3 filters are reused across the entire
+                        image, our CNN ends up nearly <strong>8 times smaller</strong> than our first network, yet it cuts
+                        mistakes on the 10,000 unseen test digits by nearly 30%:
+                    </p>
+
+                    <div class="prep-viz">
+                        <div class="cnn-scorecard-grid">
+                            <div class="cnn-score-card">
+                                <div class="cnn-score-badge">Part 1: MLP</div>
+                                <div class="cnn-score-metric">97.1%</div>
+                                <div class="cnn-score-meta">101,770 parameters, 30 epochs</div>
+                            </div>
+
+                            <div class="cnn-score-card is-winner">
+                                <div class="cnn-score-badge is-cyan">Part 2: CNN</div>
+                                <div class="cnn-score-metric is-cyan">97.9%</div>
+                                <div class="cnn-score-meta">13,610 parameters, 30 epochs</div>
+                            </div>
+                        </div>
+
+                        <svg id="cnnVsMlpSvg" class="ep-svg" viewBox="0 0 700 220" role="img" aria-label="Unseen 10k test accuracy curve comparing CNN reaching 97.9 percent in 30 epochs against MLP reaching 97.1 percent in 30 epochs"></svg>
+                    </div>
+                </div>
+
+                <!-- Wrap-up card at the end of my CNN track. -->
+                <div class="train-block train-finish-block hidden" id="trainCnnFinishBlock">
+                    <div class="finish-card">
+                        <h2 class="finish-title">And that's the whole CNN, built from scratch!</h2>
+                        <p class="finish-text">
+                            Those exact 8 learned 3 x 3 filters are running live right here in your browser. Head over to
+                            Single Digit mode to watch every 26 x 26 edge map and 13 x 13 pooled map react as you draw, click
+                            any map to zoom in on it, or open Compare Models to put your CNN head-to-head against the basic
+                            network.
+                        </p>
+                        <div class="finish-actions">
+                            <a href="homepage.html" class="prep-btn prep-btn-primary finish-link">Back to Home</a>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Continue button for my CNN track. -->
+                <button id="trainCnnContinueHint" class="train-continue-hint" type="button">
+                    <span id="trainCnnContinueText">Press <kbd>Enter</kbd> to continue</span>
+                </button>
+            </div>
+
+            <!-- Vision Transformer track covering my pure-NumPy self-attention model. -->
+
+            <!-- Centered intro screen for my ViT track. -->
+            <div class="train-intro hidden" id="trainVitIntro">
+                <h1 class="train-greeting">
+                    CNNs spot local edges with tiny sliding windows. What if every piece of the image could talk directly to every other piece at once? Let's build a Vision Transformer (ViT) from scratch.
+                </h1>
+
+                <button id="trainVitIntroHint" class="train-continue-hint train-intro-hint" type="button">
+                    <span>Press <kbd>Enter</kbd> to continue</span>
+                </button>
+            </div>
+
+            <!-- Main content blocks for my ViT walkthrough. -->
+            <div class="train-content hidden" id="trainVitContent">
+                <!-- Opening comparison explaining how a Vision Transformer sees global patterns differently. -->
+                <div class="train-block prep-step hidden" id="vitBridgeBlock">
+                    <p>
+                        Think about how our first two models looked at a handwritten digit: the <strong>MLP</strong> flattened
+                        all 784 pixels into one long list (forgetting 2D shapes), while the <strong>CNN</strong> slid a tiny
+                        <strong>3 × 3</strong> magnifying glass across the image to catch local edges.
+                    </p>
+                    <p>
+                        That tiny 3 × 3 window is awesome for nearby pixels, but the top curve of an <strong>8</strong> and the
+                        bottom loop of an <strong>8</strong> never directly see each other during the convolution step.
+                        A <strong>Vision Transformer (ViT)</strong> borrows the exact idea behind modern Transformers
+                        (the same architecture behind large language models): instead of reading words in a sentence, it chops the image into <strong>16 puzzle pieces</strong>
+                        and lets <strong>every piece talk directly to every other piece in a single jump</strong>.
+                    </p>
+                </div>
+
+                <!-- Interactive 4x4 patch slicer showing how I embed each 7x7 patch with a position tag. -->
+                <div class="train-block prep-step hidden" id="vitPatchBlock">
+                    <p>
+                        Step one is dead simple: we slice our <strong>28 × 28</strong> image into a neat <strong>4 × 4 grid</strong>
+                        of <strong>16 non-overlapping patches</strong>, where each patch is a <strong>7 × 7</strong> square (49 pixels).
+                        Just like words in a sentence, we call these 16 pieces <strong>tokens</strong>.
+                    </p>
+                    <p>
+                        Each 49-pixel patch is translated by a small linear layer into a compact summary of <strong>32 numbers</strong>
+                        (called an <strong>embedding</strong>). Then we add a learned <strong>Position Tag</strong> (<code>pos_embed</code>) to
+                        each patch, because Attention looks at all 16 pieces at once. Without a position tag the model wouldn't know
+                        which piece came from the top-left corner versus the bottom-right! Hover or click any of the 16 patches below:
+                    </p>
+
+                    <div class="prep-viz">
+                        <div class="vit-patch-layout">
+                            <div class="cnn-conv-col">
+                                <span class="cnn-viz-label">1. Slice 28x28 into 4x4 Patches</span>
+                                <canvas id="vitPatchInputCv" class="cnn-large-cv vit-accent-cv" width="224" height="224"></canvas>
+                            </div>
+
+                            <div class="vit-patch-inspector">
+                                <span class="cnn-viz-label" id="vitPatchLabel">Selected: Patch P5 (Row 2, Col 2)</span>
+                                <div class="vit-patch-detail-row">
+                                    <canvas id="vitPatchZoomCv" class="vit-zoom-cv" width="98" height="98"></canvas>
+                                    <div class="vit-patch-meta">
+                                        <div class="vit-meta-chip">49 raw pixels (7×7)</div>
+                                        <div class="vit-meta-arrow">↓ W_embed (49 × 32)</div>
+                                        <div class="vit-meta-chip is-violet">32-number Token + Pos #5</div>
+                                    </div>
+                                </div>
+                                <div class="vit-pos-note" id="vitPatchStats">
+                                    Ink in patch: 0% | Position tag tells ViT this sits at (row 2, col 2)
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Interactive Q/K/V self-attention explorer using my trained ViT weights. -->
+                <div class="train-block prep-step hidden" id="vitAttentionBlock">
+                    <p>
+                        Now comes the heart of every Transformer: <strong>Self-Attention</strong>. Each of the 16 patches creates
+                        three small "cards" using three learned weight tables:
+                    </p>
+                    <p class="train-point vit-point">
+                        <strong>Query (Q):</strong> "What pattern am I looking for in the other pieces?"<br />
+                        <strong>Key (K):</strong> "What label describes what I contain?"<br />
+                        <strong>Value (V):</strong> "What information will I share if you pay attention to me?"
+                    </p>
+                    <p>
+                        Every patch compares its <strong>Query</strong> against all 16 <strong>Keys</strong>
+                        (<code>(Q * K<sup>T</sup>) / √32</code>), turns those 16 match scores into percentages with
+                        <strong>Softmax</strong> (adding up to 100%), and blends everyone's <strong>Values</strong> using those
+                        percentages. Click any patch below (or press <strong>Scan Patches</strong>) to see our real trained ViT's
+                        live <strong>16 × 16 Self-Attention</strong> weights:
+                    </p>
+
+                    <div class="prep-viz">
+                        <div class="prep-viz-bar prep-viz-bar-center">
+                            <div class="prep-btn-group">
+                                <button id="vitAttnPlayBtn" class="prep-btn prep-btn-primary" type="button">Scan Patches (P0 → P15)</button>
+                                <button id="vitAttnResetBtn" class="prep-btn" type="button">Focus Brightest Patch</button>
+                            </div>
+                        </div>
+
+                        <div class="vit-attn-layout">
+                            <div class="cnn-conv-col">
+                                <span class="cnn-viz-label">Pick Query Patch (P0-P15)</span>
+                                <canvas id="vitAttnDigitCv" class="cnn-large-cv vit-accent-cv" width="196" height="196"></canvas>
+                            </div>
+
+                            <div class="cnn-conv-col">
+                                <span class="cnn-viz-label">16×16 Attention Matrix</span>
+                                <canvas id="vitAttnMatrixCv" class="cnn-large-cv vit-accent-cv" width="196" height="196"></canvas>
+                            </div>
+
+                            <div class="cnn-conv-col">
+                                <span class="cnn-viz-label" id="vitAttnFocusTitle">Where P5 Looks (4×4)</span>
+                                <canvas id="vitAttnFocusCv" class="cnn-large-cv" width="196" height="196"></canvas>
+                            </div>
+                        </div>
+
+                        <div class="vit-attn-readout" id="vitAttnReadout">
+                            Query Patch P5 attends strongest to P6 and P9.
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Interactive flow diagram covering skip connections, the token FFN, and mean pooling. -->
+                <div class="train-block prep-step hidden" id="vitBlockFlowBlock">
+                    <p>
+                        After the 16 patches exchange information through Self-Attention, three quick finishing steps turn them
+                        into our final 0 to 9 digit guess, and you already know most of the pieces from Part 1:
+                    </p>
+                    <p>
+                        Click through the 4 stages of our Mini-ViT block below to see how the exact shapes transform from
+                        <strong>16 patches</strong> down to <strong>10 digit probabilities</strong>:
+                    </p>
+
+                    <div class="prep-viz">
+                        <div class="prep-viz-bar prep-viz-bar-center">
+                            <div class="prep-btn-group" id="vitFlowBtns">
+                                <button class="prep-btn prep-btn-primary" type="button" data-step="0">1. Attention + Skip</button>
+                                <button class="prep-btn" type="button" data-step="1">2. Token MLP (FFN)</button>
+                                <button class="prep-btn" type="button" data-step="2">3. Average 16 Patches</button>
+                                <button class="prep-btn" type="button" data-step="3">4. Final 0-9 Guess</button>
+                            </div>
+                        </div>
+
+                        <svg id="vitFlowSvg" class="bp-svg" viewBox="0 0 760 200" role="img" aria-label="Interactive diagram of Mini-ViT block stages from Self-Attention to final 0-9 probabilities"></svg>
+                        <p class="cnn-bp-caption" id="vitFlowCaption"></p>
+                    </div>
+                </div>
+
+                <!-- Interactive diagram for ViT backpropagation and my Adam optimizer updates. -->
+                <div class="train-block prep-step hidden" id="vitBackpropBlock">
+                    <p>
+                        Training our Vision Transformer uses the exact same recipe: guess on a mini-batch of <strong>128 images</strong>,
+                        measure the mistake (<code>probs − true_label</code>), and send gradients backward through the network.
+                    </p>
+                    <p>
+                        Two smart tricks make ViT training work smoothly in pure NumPy: <strong>Skip Connections</strong> act like an
+                        express highway for gradients, and the <strong>Adam optimizer</strong> automatically gives every weight (embeddings,
+                        Q/K/V, and FFN) its own tuned step size instead of one rigid learning rate. Click the two steps below:
+                    </p>
+
+                    <div class="prep-viz">
+                        <div class="prep-viz-bar prep-viz-bar-center">
+                            <div class="prep-btn-group">
+                                <button id="vitBpModeSkip" class="prep-btn prep-btn-primary" type="button">1. Skip Highway &amp; Mean Pool</button>
+                                <button id="vitBpModeAttn" class="prep-btn" type="button">2. Q/K/V Attention &amp; Adam</button>
+                            </div>
+                        </div>
+
+                        <svg id="vitBpSvg" class="bp-svg" viewBox="0 0 760 200" role="img" aria-label="Vision Transformer backpropagation through skip connections, self-attention, and Adam updates"></svg>
+                        <p class="cnn-bp-caption" id="vitBpCaption"></p>
+                    </div>
+                </div>
+
+                <!-- Scorecard and accuracy plot comparing my MLP, CNN, and ViT checkpoints. -->
+                <div class="train-block prep-step hidden" id="vitResultBlock">
+                    <p>
+                        Now compare all three architectures we built from scratch in pure NumPy! Notice something surprising: our
+                        Mini-ViT has just <strong>9,706 parameters</strong> (<strong>more than 10× smaller than the MLP</strong>
+                        and even smaller than our CNN), yet it learns global relationships across all 16 patches and reaches
+                        <strong>96.3%</strong> on 10,000 unseen test digits (<strong>97.4%</strong> training accuracy) in 20 epochs:
+                    </p>
+
+                    <div class="prep-viz">
+                        <div class="vit-scorecard-grid">
+                            <div class="cnn-score-card">
+                                <div class="cnn-score-badge">Part 1: MLP</div>
+                                <div class="cnn-score-metric">97.1%</div>
+                                <div class="cnn-score-meta">101,770 params, 30 epochs</div>
+                            </div>
+
+                            <div class="cnn-score-card is-winner">
+                                <div class="cnn-score-badge is-cyan">Part 2: CNN</div>
+                                <div class="cnn-score-metric is-cyan">97.9%</div>
+                                <div class="cnn-score-meta">13,610 params, 30 epochs</div>
+                            </div>
+
+                            <div class="cnn-score-card is-vit-card">
+                                <div class="cnn-score-badge is-violet">Part 3: ViT</div>
+                                <div class="cnn-score-metric is-violet">96.3%</div>
+                                <div class="cnn-score-meta">9,706 params, 20 epochs</div>
+                            </div>
+                        </div>
+
+                        <svg id="vitCompareSvg" class="ep-svg" viewBox="0 0 700 220" role="img" aria-label="Unseen 10k test accuracy curves comparing MLP, CNN, and Mini-ViT across training epochs"></svg>
+                    </div>
+                </div>
+
+                <!-- Wrap-up card at the end of my ViT track. -->
+                <div class="train-block train-finish-block hidden" id="trainVitFinishBlock">
+                    <div class="finish-card">
+                        <h2 class="finish-title">And that's a real Vision Transformer, built from scratch!</h2>
+                        <p class="finish-text">
+                            All three trained ViT models (weak, medium, and strong) are running live right here in your browser
+                            with zero frameworks. Head over to Single Digit mode to watch the 4 × 4 patches, live 16 × 16
+                            Self-Attention matrix, and per-patch digit votes react as you draw, or pit the ViT head-to-head
+                            against the MLP and CNN in Compare Models!
+                        </p>
+                        <div class="finish-actions">
+                            <a href="homepage.html" class="prep-btn prep-btn-primary finish-link">Back to Home</a>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Continue button for my ViT track. -->
+                <button id="trainVitContinueHint" class="train-continue-hint" type="button">
+                    <span id="trainVitContinueText">Press <kbd>Enter</kbd> to continue</span>
+                </button>
+            </div>
+
+            <!-- Recurrent neural network track showing how my GRU reads digits row by row. -->
+
+            <!-- Centered intro screen for my RNN track. -->
+            <div class="train-intro hidden" id="trainRnnIntro">
+                <h1 class="train-greeting">
+                    So far every network saw the whole digit at once. What if a network reads the image one thin row at a time, carrying a living memory from top to bottom? Let's build a Recurrent Neural Network (GRU) from scratch.
+                </h1>
+
+                <button id="trainRnnIntroHint" class="train-continue-hint train-intro-hint" type="button">
+                    <span>Press <kbd>Enter</kbd> to continue</span>
+                </button>
+            </div>
+
+            <!-- Main content blocks for my RNN walkthrough. -->
+            <div class="train-content hidden" id="trainRnnContent">
+                <!-- Opening bridge explaining how my RNN processes a digit one row at a time. -->
+                <div class="train-block prep-step hidden" id="rnnBridgeBlock">
+                    <p>
+                        Look at the three different ways our models have read a handwritten digit so far:
+                        the <strong>MLP</strong> swallowed all 784 pixels at once, the <strong>CNN</strong> slid tiny 3 × 3 edge
+                        windows, and the <strong>ViT</strong> compared 16 puzzle pieces all at the same time.
+                    </p>
+                    <p>
+                        A <strong>Recurrent Neural Network (RNN)</strong> thinks in <strong>time</strong> instead of space.
+                        Imagine covering a digit with a piece of paper and sliding it down <strong>1 row at a time</strong>,
+                        from Row 1 at the top all the way to Row 28 at the bottom. Because the RNN only sees 28 pixels per step,
+                        it carries a running <strong>memory notepad</strong> (called the <strong>hidden state</strong> <code>h_t</code>)
+                        that it updates after every single row!
+                    </p>
+                </div>
+
+                <!-- Interactive scanner showing the 28-pixel row slice fed into my GRU at each step. -->
+                <div class="train-block prep-step hidden" id="rnnScanBlock">
+                    <p>
+                        Instead of 784 separate input weights, an RNN uses the <strong>exact same brain cell</strong> 28 times in a
+                        row. At step <code>t</code>, that cell takes two inputs: the <strong>28 pixels of row t</strong> and its
+                        <strong>previous memory</strong> <code>h<sub>t-1</sub></code>, then outputs its updated memory
+                        <code>h<sub>t</sub></code>.
+                    </p>
+                    <p>
+                        Drag or click along the digit below (or press <strong>Scan Top → Bottom</strong>) to see the exact
+                        28-pixel slice the RNN receives at each step:
+                    </p>
+
+                    <div class="prep-viz">
+                        <div class="prep-viz-bar prep-viz-bar-center">
+                            <div class="prep-btn-group">
+                                <button id="rnnScanPlayBtn" class="prep-btn prep-btn-primary" type="button">Scan Top → Bottom</button>
+                                <button id="rnnScanResetBtn" class="prep-btn" type="button">Jump to Row 14</button>
+                            </div>
+                        </div>
+
+                        <div class="vit-patch-layout">
+                            <div class="cnn-conv-col">
+                                <span class="cnn-viz-label">1. Digit Scanned Row by Row</span>
+                                <canvas id="rnnScanDigitCv" class="cnn-large-cv rnn-accent-cv" width="224" height="224"></canvas>
+                            </div>
+
+                            <div class="vit-patch-inspector">
+                                <span class="cnn-viz-label" id="rnnScanRowLabel">Step t = 14 / 28 (28 input pixels)</span>
+                                <canvas id="rnnRowStripCv" class="rnn-strip-cv" width="336" height="36"></canvas>
+                                <div class="vit-patch-meta">
+                                    <div class="vit-meta-chip">Row 14 (28 px) + Previous Memory h_13</div>
+                                    <div class="vit-meta-arrow">↓ Same GRU cell reused 28 times</div>
+                                    <div class="vit-meta-chip is-amber" id="rnnScanMemChip">Updated Memory Notepad h_14 (48 numbers)</div>
+                                </div>
+                                <div class="vit-pos-note rnn-note" id="rnnScanStats">
+                                    Bright pixels in this row: 0 / 28
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Interactive GRU gate walkthrough showing my model's memory and guess evolving by row. -->
+                <div class="train-block prep-step hidden" id="rnnGatesBlock">
+                    <p>
+                        A plain ("vanilla") RNN has one famous weakness: by Row 28, it often <strong>forgets</strong> what it saw
+                        way back on Row 4! To fix that, we use a <strong>GRU (Gated Recurrent Unit)</strong>, an RNN with two
+                        smart valves (numbers from 0% to 100%) on its memory notepad:
+                    </p>
+                    <p class="train-point rnn-point">
+                        <strong>Reset Gate (r<sub>t</sub>):</strong> "How much past memory should I look at while reading this new row?"<br />
+                        <strong>Update Gate (z<sub>t</sub>):</strong> "How much new info should I write? On blank rows, z ≈ 0 keeps old memory safe!"
+                    </p>
+                    <p>
+                        Because the final classifier reads the memory vector <code>h<sub>t</sub></code>, we can peek inside our
+                        <strong>real trained GRU's mind at every single row</strong>! Hover any row or press
+                        <strong>Watch It Think</strong> to watch its guess evolve as more of the digit is uncovered:
+                    </p>
+
+                    <div class="prep-viz">
+                        <div class="prep-viz-bar prep-viz-bar-center">
+                            <div class="prep-btn-group">
+                                <button id="rnnMindPlayBtn" class="prep-btn prep-btn-primary" type="button">Watch It Think (Row 1 → 28)</button>
+                                <button id="rnnMindEndBtn" class="prep-btn" type="button">Final Row (28)</button>
+                            </div>
+                        </div>
+
+                        <div class="vit-attn-layout">
+                            <div class="cnn-conv-col">
+                                <span class="cnn-viz-label" id="rnnMindDigitTitle">Seen So Far (Rows 1-28)</span>
+                                <canvas id="rnnLiveDigitCv" class="cnn-large-cv rnn-accent-cv" width="196" height="196"></canvas>
+                            </div>
+
+                            <div class="cnn-conv-col">
+                                <span class="cnn-viz-label">GRU Memory Timeline (28×48)</span>
+                                <canvas id="rnnLiveMemCv" class="cnn-large-cv rnn-accent-cv" width="196" height="196"></canvas>
+                            </div>
+
+                            <div class="cnn-conv-col rnn-mind-col">
+                                <span class="cnn-viz-label" id="rnnMindGuessTitle">Live Guess at Row 28</span>
+                                <div id="rnnLiveProbsWrap" class="rnn-live-probs"></div>
+                            </div>
+                        </div>
+
+                        <div class="vit-attn-readout rnn-note" id="rnnMindReadout">
+                            At Row 28/28, the GRU predicts 3.
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Interactive diagram explaining backpropagation through time and the update gate highway. -->
+                <div class="train-block prep-step hidden" id="rnnBpttBlock">
+                    <p>
+                        When the GRU finishes Row 28 and makes a mistake, how does it learn which earlier row caused it?
+                        It runs <strong>Backpropagation Through Time (BPTT)</strong>: unrolling all 28 rows in reverse order
+                        (Row 28 → Row 27 → … → Row 1) and adding every step's feedback into the exact same shared GRU weights.
+                    </p>
+                    <p>
+                        Click the two buttons below to see how BPTT works and why the GRU's <strong>Update Gate</strong> keeps
+                        early rows learning cleanly:
+                    </p>
+
+                    <div class="prep-viz">
+                        <div class="prep-viz-bar prep-viz-bar-center">
+                            <div class="prep-btn-group">
+                                <button id="rnnBpModeUnroll" class="prep-btn prep-btn-primary" type="button">1. Unroll 28 Steps Backward</button>
+                                <button id="rnnBpModeGate" class="prep-btn" type="button">2. Gate Memory Highway</button>
+                            </div>
+                        </div>
+
+                        <svg id="rnnBpSvg" class="bp-svg" viewBox="0 0 760 200" role="img" aria-label="RNN Backpropagation Through Time and GRU gate gradient highway"></svg>
+                        <p class="cnn-bp-caption" id="rnnBpCaption"></p>
+                    </div>
+                </div>
+
+                <!-- Final scorecard and accuracy curves comparing all four of my architectures. -->
+                <div class="train-block prep-step hidden" id="rnnResultBlock">
+                    <p>
+                        Now look at all <strong>four architectures</strong> side by side, every single one coded from scratch
+                        in pure NumPy! With just <strong>11,578 parameters</strong> (nearly 9× smaller than the MLP) and reading
+                        only 1 row at a time, our Gated RNN (GRU) leads all four architectures on 10,000 unseen test digits:
+                    </p>
+
+                    <div class="prep-viz">
+                        <div class="rnn-scorecard-grid">
+                            <div class="cnn-score-card">
+                                <div class="cnn-score-badge">Part 1: MLP</div>
+                                <div class="cnn-score-metric">97.1%</div>
+                                <div class="cnn-score-meta">101,770 params, 30 ep</div>
+                            </div>
+
+                            <div class="cnn-score-card">
+                                <div class="cnn-score-badge is-cyan">Part 2: CNN</div>
+                                <div class="cnn-score-metric is-cyan">97.9%</div>
+                                <div class="cnn-score-meta">13,610 params, 30 ep</div>
+                            </div>
+
+                            <div class="cnn-score-card is-vit-card">
+                                <div class="cnn-score-badge is-violet">Part 3: ViT</div>
+                                <div class="cnn-score-metric is-violet">96.3%</div>
+                                <div class="cnn-score-meta">9,706 params, 20 ep</div>
+                            </div>
+
+                            <div class="cnn-score-card is-rnn-card is-winner">
+                                <div class="cnn-score-badge is-amber">Part 4: RNN</div>
+                                <div class="cnn-score-metric is-amber" id="rnnScoreMetric">98.6%</div>
+                                <div class="cnn-score-meta">11,578 params, 15 ep</div>
+                            </div>
+                        </div>
+
+                        <svg id="rnnCompareSvg" class="ep-svg" viewBox="0 0 700 220" role="img" aria-label="Unseen 10k test accuracy curves comparing MLP, CNN, ViT, and RNN (GRU)"></svg>
+                    </div>
+                </div>
+
+                <!-- Final wrap-up card at the end of my RNN track. -->
+                <div class="train-block train-finish-block hidden" id="trainRnnFinishBlock">
+                    <div class="finish-card">
+                        <h2 class="finish-title">All 4 core neural network families, built from scratch!</h2>
+                        <p class="finish-text">
+                            Our 3 trained RNN (GRU) models (weak, medium, and strong) are live right here in your browser.
+                            Head over to Single Digit mode, switch to RNN, draw a digit, and hover over any row 1-28 to
+                            rewind time and watch the GRU's memory and guess evolve, or pit all four architectures against
+                            each other in Compare Models!
+                        </p>
+                        <div class="finish-actions">
+                            <a href="homepage.html" class="prep-btn prep-btn-primary finish-link">Back to Home</a>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Continue button for my RNN track. -->
+                <button id="trainRnnContinueHint" class="train-continue-hint" type="button">
+                    <span id="trainRnnContinueText">Press <kbd>Enter</kbd> to continue</span>
+                </button>
+            </div>
+        </section>
+
+    </div>
+
+    <script src="mnist_samples.js"></script>
+    <script src="models_data.js"></script>
+    <script src="training.js"></script>
+</body>
+</html>

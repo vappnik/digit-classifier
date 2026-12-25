@@ -1,0 +1,344 @@
+/* dataset.css - Dark theme and virtual grid styles I wrote for my 60,000-image MNIST dataset explorer. */
+
+:root {
+    --ds-bg: #0d0d0d;
+    --ds-nav: #0d0d0d;
+    --ds-card: #0a0a0a;
+    --ds-surface: #111111;
+    --ds-border: rgba(255, 255, 255, 0.48);
+    --ds-btn-border: rgba(255, 255, 255, 0.8);
+    --ds-text: #e4e4e4;
+    --ds-heading: #f2f2f2;
+    --ds-muted: #9a9a9a;
+    --ds-dim: #6e6e6e;
+    --ds-header-h: 112px;
+}
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+html,
+body {
+    min-height: 100vh;
+    background-color: var(--ds-bg);
+    background-image: none;
+    color: var(--ds-text);
+    font-family: "Electrolize", "Segoe UI", Helvetica, Arial, sans-serif;
+    -webkit-font-smoothing: antialiased;
+}
+
+button,
+input,
+select,
+textarea,
+code,
+pre,
+kbd {
+    font-family: "Electrolize", "Segoe UI", Helvetica, Arial, sans-serif;
+}
+
+.hidden {
+    display: none !important;
+}
+
+/* Sticky top toolbar that stays visible while scrolling through digits. */
+.ds-header {
+    position: sticky;
+    top: 0;
+    z-index: 30;
+    background: var(--ds-nav);
+    border-bottom: 1px solid #262626;
+}
+
+.ds-header-inner {
+    max-width: 1420px;
+    margin: 0 auto;
+    padding: 12px 24px 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.ds-top-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+}
+
+.ds-left {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+}
+
+/* Back-to-home button using the same white wipe hover as my homepage. */
+.ds-back-btn {
+    position: relative;
+    overflow: hidden;
+    z-index: 1;
+    display: inline-flex;
+    align-items: center;
+    height: 32px;
+    padding: 0 14px;
+    background: var(--ds-surface);
+    border: 1px solid var(--ds-btn-border);
+    border-radius: 0;
+    color: var(--ds-text);
+    font-size: 12.5px;
+    font-weight: 600;
+    text-decoration: none;
+    transition: color 0.18s ease;
+}
+
+.ds-back-btn::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: #ffffff;
+    transform: scaleX(0);
+    transform-origin: left center;
+    transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.ds-back-btn:hover {
+    color: #0d0d0d;
+}
+
+.ds-back-btn:hover::before {
+    transform: scaleX(1);
+}
+
+.ds-back-btn:active::before {
+    background: #cccccc;
+}
+
+.ds-title-wrap {
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+.ds-title {
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--ds-heading);
+    letter-spacing: -0.015em;
+}
+
+.ds-subtitle {
+    font-family: "Electrolize", Consolas, "Courier New", monospace;
+    font-size: 12px;
+    color: var(--ds-muted);
+}
+
+/* Row of 0-9 filter buttons in the toolbar. */
+.ds-filter-row {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+}
+
+.ds-filter-pill {
+    position: relative;
+    overflow: hidden;
+    z-index: 1;
+    height: 28px;
+    padding: 0 11px;
+    background: var(--ds-surface);
+    border: 1px solid rgba(255, 255, 255, 0.55);
+    border-radius: 0;
+    color: var(--ds-muted);
+    font-family: "Electrolize", Consolas, "Courier New", monospace;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: color 0.16s ease, background-color 0.14s ease;
+}
+
+.ds-filter-pill::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: #ffffff;
+    transform: scaleX(0);
+    transform-origin: left center;
+    transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.ds-filter-pill:hover {
+    color: #0d0d0d;
+}
+
+.ds-filter-pill:hover::before {
+    transform: scaleX(1);
+}
+
+.ds-filter-pill:active::before {
+    background: #cccccc;
+}
+
+.ds-filter-pill.is-active {
+    background: #e8e8e8;
+    border-color: var(--ds-btn-border);
+    color: #0d0d0d;
+    font-weight: 700;
+}
+
+.ds-filter-pill.is-active::before {
+    display: none;
+}
+
+button:focus-visible,
+a:focus-visible {
+    outline: 1px solid #ffffff;
+    outline-offset: -1px;
+}
+
+/* Virtual scrolling container so I can render 60,000 digits smoothly on one canvas. */
+.ds-stage {
+    max-width: 1420px;
+    margin: 0 auto;
+    padding: 0 24px;
+    position: relative;
+}
+
+.ds-scroll-spacer {
+    position: relative;
+    width: 100%;
+}
+
+.ds-canvas-wrap {
+    position: sticky;
+    top: var(--ds-header-h);
+    width: 100%;
+    height: calc(100vh - var(--ds-header-h));
+    overflow: hidden;
+}
+
+#dsGridCanvas {
+    width: 100%;
+    height: 100%;
+    display: block;
+    cursor: pointer;
+}
+
+/* Centered modal I open when clicking any digit to inspect it up close. */
+.ds-modal {
+    position: fixed;
+    inset: 0;
+    z-index: 100;
+    background: rgba(0, 0, 0, 0.84);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+}
+
+.ds-modal-card {
+    width: min(390px, 92vw);
+    background: #0d0d0d;
+    border: 1px solid rgba(255, 255, 255, 0.55);
+    border-radius: 0;
+    padding: 16px;
+    box-shadow: none;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.ds-modal-head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.ds-modal-title {
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--ds-heading);
+}
+
+.ds-modal-sub {
+    font-family: "Electrolize", Consolas, "Courier New", monospace;
+    font-size: 12px;
+    color: var(--ds-muted);
+    margin-top: 2px;
+}
+
+.ds-modal-close {
+    position: relative;
+    overflow: hidden;
+    z-index: 1;
+    width: 28px;
+    height: 28px;
+    border-radius: 0;
+    border: 1px solid var(--ds-btn-border);
+    background: var(--ds-surface);
+    color: var(--ds-text);
+    font-size: 18px;
+    line-height: 1;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    transition: color 0.16s ease;
+}
+
+.ds-modal-close::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: #ffffff;
+    transform: scaleX(0);
+    transform-origin: left center;
+    transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.ds-modal-close:hover {
+    color: #0d0d0d;
+}
+
+.ds-modal-close:hover::before {
+    transform: scaleX(1);
+}
+
+.ds-modal-close:active::before {
+    background: #cccccc;
+}
+
+.ds-modal-cv-wrap {
+    width: 100%;
+    aspect-ratio: 1 / 1;
+    background: #000000;
+    border: 1px solid rgba(255, 255, 255, 0.42);
+    border-radius: 0;
+    overflow: hidden;
+}
+
+#dsModalCanvas {
+    width: 100%;
+    height: 100%;
+    display: block;
+    image-rendering: pixelated;
+}
+
+@media (max-width: 720px) {
+    .ds-header-inner {
+        padding: 10px 14px;
+    }
+
+    .ds-stage {
+        padding: 0 14px;
+    }
+}
