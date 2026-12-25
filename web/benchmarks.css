@@ -1,0 +1,907 @@
+/* benchmarks.css - Styles I wrote for my model benchmarks page, confusion matrix, and mistake explorer. */
+
+#bmViewport {
+    width: 100%;
+    overflow: hidden;
+}
+
+#bmShell {
+    width: var(--bm-width, 100%);
+    transform: scale(var(--bm-scale, 1));
+    transform-origin: top left;
+}
+
+/* Top navbar matched to my homepage and about pages. */
+.bm-nav {
+    position: static;
+    background: #0d0d0d;
+    border-bottom: 1px solid #262626;
+}
+
+.bm-nav-inner {
+    max-width: 1420px;
+    margin: 0 auto;
+    min-height: 58px;
+    padding: 0 28px;
+    box-sizing: border-box;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+}
+
+.bm-brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    text-decoration: none;
+    color: #f2f2f2;
+    font-weight: 700;
+    font-size: 15px;
+    letter-spacing: -0.01em;
+}
+
+.bm-nav-right {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    flex-wrap: wrap;
+}
+
+.bm-nav-links {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    flex-wrap: wrap;
+}
+
+.bm-nav-link {
+    text-decoration: none;
+    color: #9a9a9a;
+    font-size: 12.5px;
+    font-weight: 600;
+    padding: 6px 10px;
+    border-radius: 0;
+    border: 1px solid transparent;
+    transition: color 0.14s ease, background-color 0.14s ease;
+}
+
+.bm-nav-link:hover,
+.bm-nav-link.is-active {
+    color: #ffffff;
+    background: #151515;
+}
+
+/* Flat square buttons with my white hover wipe effect. */
+.bm-btn {
+    position: relative;
+    overflow: hidden;
+    z-index: 1;
+    text-decoration: none;
+    font-family: "Electrolize", "Segoe UI", Helvetica, Arial, sans-serif;
+    font-size: 12.5px;
+    font-weight: 600;
+    height: 34px;
+    padding: 0 15px;
+    border-radius: 0;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    transition: color 0.18s ease;
+}
+
+.bm-btn::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: #ffffff;
+    transform: scaleX(0);
+    transform-origin: left center;
+    transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.bm-btn:hover::before {
+    transform: scaleX(1);
+}
+
+.bm-btn-primary {
+    color: #0d0d0d;
+    font-weight: 700;
+    background: #e8e8e8;
+    border: 1px solid rgba(255, 255, 255, 0.8);
+}
+
+.bm-btn-primary::before {
+    background: #111111;
+}
+
+.bm-btn-primary:hover {
+    color: #ffffff;
+}
+
+.bm-btn-flat {
+    color: #e4e4e4;
+    background: #111111;
+    border: 1px solid rgba(255, 255, 255, 0.72);
+    height: 32px;
+    padding: 0 14px;
+    font-size: 12px;
+}
+
+.bm-btn-flat:hover {
+    color: #0d0d0d;
+}
+
+.bm-btn-flat:disabled {
+    opacity: 0.4;
+    pointer-events: none;
+}
+
+/* Main page container with spacing that matches my homepage layout. */
+.bm-main {
+    max-width: 1420px;
+    width: 100%;
+    margin: 0 auto;
+    padding: 36px 28px 64px;
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    gap: 28px;
+}
+
+/* Page heading and model selector bar. */
+.bm-head {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 24px;
+    flex-wrap: wrap;
+}
+
+.bm-head-text {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    max-width: 600px;
+}
+
+.bm-title {
+    margin: 0;
+    font-size: 34px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    line-height: 1.1;
+    color: #f2f2f2;
+}
+
+.bm-subtitle {
+    margin: 0;
+    font-size: 14px;
+    line-height: 1.58;
+    color: #9a9a9a;
+}
+
+.bm-controls {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+
+.bm-seg-group {
+    display: inline-flex;
+    border: 1px solid rgba(255, 255, 255, 0.52);
+    background: #111111;
+}
+
+.bm-seg-btn {
+    background: transparent;
+    color: #9a9a9a;
+    border: none;
+    border-right: 1px solid #262626;
+    border-radius: 0;
+    padding: 8px 14px;
+    font-family: "Electrolize", "Segoe UI", Helvetica, Arial, sans-serif;
+    font-size: 12.5px;
+    font-weight: 600;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    transition: color 0.14s ease, background-color 0.14s ease;
+}
+
+.bm-seg-btn:last-child {
+    border-right: none;
+}
+
+.bm-seg-btn:hover {
+    color: #f2f2f2;
+    background: #191919;
+}
+
+.bm-seg-btn.is-active {
+    color: #0d0d0d;
+    background: #e8e8e8;
+}
+
+.bm-arch-dot {
+    width: 6px;
+    height: 6px;
+    flex-shrink: 0;
+}
+
+.bm-dot-mlp { background: #c45555; }
+.bm-dot-cnn { background: #4cc9f0; }
+.bm-dot-vit { background: #a78bfa; }
+.bm-dot-rnn { background: #e0a938; }
+
+/* Summary stats strip separated by thin divider lines instead of heavy boxes. */
+.bm-stats-strip {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    border-top: 1px solid #262626;
+    border-bottom: 1px solid #262626;
+}
+
+.bm-stat-item {
+    padding: 16px 20px 16px 0;
+    border-right: 1px solid #222222;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.bm-stat-item:not(:first-child) {
+    padding-left: 22px;
+}
+
+.bm-stat-item:last-child {
+    border-right: none;
+    padding-right: 0;
+}
+
+.bm-stat-item.is-clickable {
+    cursor: pointer;
+    transition: background-color 0.14s ease;
+}
+
+.bm-stat-item.is-clickable:hover {
+    background: #131313;
+}
+
+.bm-stat-label {
+    font-size: 12px;
+    font-weight: 500;
+    color: #8a8a8a;
+}
+
+.bm-stat-val {
+    font-family: "Electrolize", Consolas, "Courier New", monospace;
+    font-size: 24px;
+    font-weight: 700;
+    color: #f2f2f2;
+    line-height: 1.2;
+}
+
+.bm-stat-val.cyan { color: #4cc9f0; }
+.bm-stat-val.red { color: #e06666; }
+
+.bm-stat-sub {
+    font-size: 12px;
+    color: #6e6e6e;
+}
+
+/* Two-column split for my confusion matrix and mistake explorer. */
+.bm-workspace {
+    display: grid;
+    grid-template-columns: minmax(0, 1.04fr) minmax(0, 1fr);
+    gap: 22px;
+    align-items: stretch;
+}
+
+/* Reuse the same dark surface and border as my homepage visualizer panel. */
+.bm-panel {
+    background: rgba(7, 7, 7, 0.72);
+    border: 1px solid rgba(255, 255, 255, 0.48);
+    padding: 20px 22px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    min-width: 0;
+}
+
+.bm-panel-head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 14px;
+    flex-wrap: wrap;
+}
+
+.bm-panel-title-wrap {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.bm-panel-title {
+    margin: 0;
+    font-size: 16px;
+    font-weight: 700;
+    color: #f2f2f2;
+}
+
+.bm-panel-sub {
+    margin: 0;
+    font-size: 12.5px;
+    line-height: 1.5;
+    color: #8f8f8f;
+}
+
+.bm-mini-toggle {
+    display: inline-flex;
+    border: 1px solid #333333;
+    background: #0b0b0b;
+    flex-shrink: 0;
+}
+
+.bm-mini-toggle button {
+    background: transparent;
+    border: none;
+    border-right: 1px solid #262626;
+    color: #8a8a8a;
+    font-family: "Electrolize", "Segoe UI", Helvetica, Arial, sans-serif;
+    font-size: 11.5px;
+    font-weight: 600;
+    padding: 5px 11px;
+    cursor: pointer;
+    transition: color 0.14s ease, background-color 0.14s ease;
+}
+
+.bm-mini-toggle button:last-child {
+    border-right: none;
+}
+
+.bm-mini-toggle button:hover {
+    color: #f2f2f2;
+}
+
+.bm-mini-toggle button.is-active {
+    color: #0d0d0d;
+    background: #e4e4e4;
+}
+
+/* 10x10 confusion matrix grid and axis labels. */
+.bm-cm-wrap {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.bm-cm-axis-top {
+    font-size: 11.5px;
+    font-weight: 600;
+    color: #8a8a8a;
+    padding-left: 44px;
+}
+
+.bm-cm-body {
+    display: flex;
+    align-items: stretch;
+    gap: 8px;
+}
+
+.bm-cm-axis-left {
+    writing-mode: vertical-rl;
+    transform: rotate(180deg);
+    font-size: 11.5px;
+    font-weight: 600;
+    color: #8a8a8a;
+    text-align: center;
+    flex-shrink: 0;
+    user-select: none;
+}
+
+.bm-cm-grid {
+    flex: 1;
+    display: grid;
+    grid-template-columns: 26px repeat(10, minmax(0, 1fr));
+    gap: 3px;
+}
+
+.bm-cm-hdr {
+    font-family: "Electrolize", Consolas, "Courier New", monospace;
+    font-size: 11.5px;
+    font-weight: 700;
+    color: #8a8a8a;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 24px;
+    user-select: none;
+}
+
+.bm-cm-row-lbl {
+    font-family: "Electrolize", Consolas, "Courier New", monospace;
+    font-size: 11.5px;
+    font-weight: 700;
+    color: #a8a8a8;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    user-select: none;
+}
+
+.bm-cm-cell {
+    height: 40px;
+    border: 1px solid #1b1b1b;
+    background: #0c0c0c;
+    color: #3a3a3a;
+    font-family: "Electrolize", Consolas, "Courier New", monospace;
+    font-size: 11.5px;
+    font-weight: 600;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    transition: border-color 0.1s ease;
+}
+
+.bm-cm-cell:hover {
+    border-color: rgba(255, 255, 255, 0.85) !important;
+    z-index: 2;
+}
+
+.bm-cm-cell.is-selected {
+    border: 2px solid #ffffff !important;
+    z-index: 3;
+}
+
+.bm-cm-cell.is-zero {
+    cursor: default;
+}
+
+.bm-cm-cell.is-zero:hover {
+    border-color: #2c2c2c !important;
+}
+
+.bm-cm-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding-top: 10px;
+    border-top: 1px solid #222222;
+    font-size: 12.5px;
+    color: #cccccc;
+    flex-wrap: wrap;
+}
+
+.bm-cm-legend {
+    display: inline-flex;
+    align-items: center;
+    gap: 14px;
+    font-size: 11.5px;
+    color: #8a8a8a;
+}
+
+.bm-legend-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.bm-legend-box {
+    width: 10px;
+    height: 10px;
+}
+
+.bm-legend-diag { background: rgba(76, 201, 240, 0.45); border: 1px solid rgba(76, 201, 240, 0.7); }
+.bm-legend-err { background: rgba(224, 82, 82, 0.65); border: 1px solid rgba(224, 82, 82, 0.9); }
+
+/* Filter tabs at the top of my mistake explorer panel. */
+.bm-mode-tabs {
+    display: flex;
+    border-bottom: 1px solid #262626;
+    gap: 4px;
+    flex-wrap: wrap;
+}
+
+.bm-mode-tab {
+    background: transparent;
+    border: none;
+    border-bottom: 2px solid transparent;
+    color: #8a8a8a;
+    font-family: "Electrolize", "Segoe UI", Helvetica, Arial, sans-serif;
+    font-size: 12.5px;
+    font-weight: 600;
+    padding: 7px 12px 9px;
+    cursor: pointer;
+    transition: color 0.14s ease, border-color 0.14s ease;
+}
+
+.bm-mode-tab:hover {
+    color: #e4e4e4;
+}
+
+.bm-mode-tab.is-active {
+    color: #f2f2f2;
+    border-bottom-color: #f2f2f2;
+}
+
+/* Mistake Spotlight */
+.bm-spotlight {
+    background: #0c0c0c;
+    border: 1px solid #2a2a2a;
+    padding: 15px 16px;
+    display: grid;
+    grid-template-columns: 102px minmax(0, 1fr);
+    gap: 16px;
+    align-items: center;
+}
+
+.bm-spotlight-img-col {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    align-items: center;
+}
+
+.bm-spotlight-canvas {
+    width: 96px;
+    height: 96px;
+    background: #000000;
+    border: 1px solid rgba(255, 255, 255, 0.35);
+    image-rendering: pixelated;
+    display: block;
+}
+
+.bm-spotlight-idx {
+    font-family: "Electrolize", Consolas, "Courier New", monospace;
+    font-size: 11px;
+    color: #6e6e6e;
+}
+
+.bm-spotlight-info {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    min-width: 0;
+}
+
+.bm-spotlight-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+.bm-spotlight-headline {
+    font-size: 14px;
+    font-weight: 600;
+    color: #e4e4e4;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+.bm-spotlight-headline strong {
+    font-family: "Electrolize", Consolas, "Courier New", monospace;
+    color: #ffffff;
+}
+
+.bm-wrong-pill {
+    color: #ff8c8c;
+    font-weight: 700;
+}
+
+.bm-verdict-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 8px;
+}
+
+.bm-verdict-cell {
+    background: #111111;
+    border: 1px solid #242424;
+    padding: 7px 9px;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.bm-verdict-cell.is-ok {
+    border-color: rgba(76, 201, 240, 0.4);
+}
+
+.bm-verdict-cell.is-fail {
+    border-color: rgba(224, 82, 82, 0.45);
+}
+
+.bm-verdict-arch {
+    font-size: 11px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.bm-verdict-arch.mlp { color: #e07070; }
+.bm-verdict-arch.cnn { color: #4cc9f0; }
+.bm-verdict-arch.vit { color: #a78bfa; }
+.bm-verdict-arch.rnn { color: #e0a938; }
+
+.bm-verdict-pred {
+    font-family: "Electrolize", Consolas, "Courier New", monospace;
+    font-size: 12.5px;
+    font-weight: 700;
+    color: #f2f2f2;
+}
+
+.bm-verdict-conf {
+    font-family: "Electrolize", Consolas, "Courier New", monospace;
+    font-size: 10.5px;
+    color: #7c7c7c;
+}
+
+/* Scrollable thumbnail gallery of misclassified digits. */
+.bm-gallery-meta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 12px;
+    color: #8a8a8a;
+}
+
+.bm-gallery {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(86px, 1fr));
+    gap: 10px;
+    max-height: 244px;
+    overflow-y: auto;
+    padding-right: 4px;
+}
+
+.bm-gallery::-webkit-scrollbar {
+    width: 6px;
+}
+
+.bm-gallery::-webkit-scrollbar-track {
+    background: #0a0a0a;
+}
+
+.bm-gallery::-webkit-scrollbar-thumb {
+    background: #303030;
+}
+
+.bm-sample-tile {
+    background: #0d0d0d;
+    border: 1px solid #282828;
+    padding: 7px 6px 6px;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    transition: border-color 0.12s ease, background-color 0.12s ease;
+}
+
+.bm-sample-tile:hover {
+    border-color: rgba(255, 255, 255, 0.72);
+    background: #141414;
+}
+
+.bm-sample-tile.is-selected {
+    border-color: #ffffff;
+    background: #191919;
+}
+
+.bm-sample-canvas {
+    width: 60px;
+    height: 60px;
+    background: #000000;
+    image-rendering: pixelated;
+    display: block;
+}
+
+.bm-sample-caption {
+    font-family: "Electrolize", Consolas, "Courier New", monospace;
+    font-size: 10.5px;
+    color: #cccccc;
+    white-space: nowrap;
+}
+
+.bm-sample-caption .err-dig {
+    color: #ff8c8c;
+    font-weight: 700;
+}
+
+.bm-empty-msg {
+    grid-column: 1 / -1;
+    padding: 32px 16px;
+    text-align: center;
+    font-size: 12.5px;
+    color: #7c7c7c;
+    border: 1px dashed #2a2a2a;
+}
+
+/* Bottom comparison table and chart section. */
+.bm-divider {
+    border: none;
+    border-top: 1px solid #262626;
+    margin: 4px 0 0;
+}
+
+.bm-bottom-head {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.bm-bottom-title {
+    margin: 0;
+    font-size: 18px;
+    font-weight: 700;
+    color: #f2f2f2;
+}
+
+.bm-bottom-sub {
+    margin: 0;
+    font-size: 13px;
+    color: #8a8a8a;
+}
+
+.bm-bottom-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+    gap: 28px;
+    align-items: stretch;
+}
+
+.bm-table-wrap {
+    overflow-x: auto;
+}
+
+.bm-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12.5px;
+}
+
+.bm-table th {
+    text-align: left;
+    padding: 9px 10px;
+    color: #7c7c7c;
+    font-weight: 600;
+    font-size: 11.5px;
+    border-bottom: 1px solid #2c2c2c;
+    white-space: nowrap;
+}
+
+.bm-table th.num,
+.bm-table td.num {
+    text-align: right;
+    font-family: "Electrolize", Consolas, "Courier New", monospace;
+}
+
+.bm-table td {
+    padding: 9px 10px;
+    border-bottom: 1px solid #1c1c1c;
+    color: #c8c8c8;
+    white-space: nowrap;
+}
+
+.bm-table tbody tr {
+    cursor: pointer;
+    transition: background-color 0.12s ease;
+}
+
+.bm-table tbody tr:hover {
+    background: #141414;
+}
+
+.bm-table tbody tr.is-active {
+    background: #191919;
+}
+
+.bm-table tbody tr.is-active td:first-child {
+    box-shadow: inset 3px 0 0 #ffffff;
+}
+
+.bm-arch-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    font-weight: 600;
+    color: #e4e4e4;
+}
+
+.bm-acc-strong {
+    color: #f2f2f2;
+    font-weight: 700;
+}
+
+/* Efficiency Plot */
+.bm-chart-box {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.bm-chart-wrap {
+    position: relative;
+    flex: 1;
+    min-height: 310px;
+    background: rgba(7, 7, 7, 0.72);
+    border: 1px solid rgba(255, 255, 255, 0.35);
+}
+
+.bm-chart-canvas {
+    width: 100%;
+    height: 100%;
+    display: block;
+}
+
+.bm-chart-tooltip {
+    position: absolute;
+    pointer-events: none;
+    background: #111111;
+    border: 1px solid rgba(255, 255, 255, 0.65);
+    padding: 7px 10px;
+    font-family: "Electrolize", Consolas, "Courier New", monospace;
+    font-size: 11px;
+    color: #f2f2f2;
+    line-height: 1.45;
+    white-space: nowrap;
+    display: none;
+    z-index: 5;
+}
+
+.bm-chart-legend {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    font-size: 11.5px;
+    color: #8a8a8a;
+    flex-wrap: wrap;
+}
+
+.bm-chart-legend-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+
+@media (max-width: 1050px) {
+    .bm-workspace,
+    .bm-bottom-grid {
+        grid-template-columns: 1fr;
+    }
+    .bm-stats-strip {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .bm-stat-item {
+        border-right: none;
+        border-bottom: 1px solid #222222;
+        padding: 14px 0 !important;
+    }
+}
+
+@media (max-width: 720px) {
+    .bm-nav-links {
+        display: none;
+    }
+    .bm-verdict-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .bm-spotlight {
+        grid-template-columns: 1fr;
+    }
+}
